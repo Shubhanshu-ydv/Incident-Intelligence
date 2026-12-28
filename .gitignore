@@ -34,13 +34,15 @@ build/
 playwright-report/
 test-results/
 # Reproducible data and evaluation outputs
-/campus_data/*.json
-/campus_data/*.csv
-/corpus4/*.json
-/corpus4/*.csv
-/corpus5/*.json
-/corpus5/*.csv
-/evaluation/
+/data/campus_data/*.json
+/data/campus_data/*.csv
+/data/incident_history/*.json
+/data/incident_history/*.csv
+/data/resolution_outcomes/*.json
+/data/resolution_outcomes/*.csv
+/evaluation/*.json
+/evaluation/*.csv
+/evaluation/cache/
 *.zip
 *.tar.gz
 # Editor and operating system files

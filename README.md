@@ -22,7 +22,7 @@ A student has paid their fees, but the portal still shows a balance. Searching f
 
 IncidentAtlas keeps the ticket, the evidence and the follow-up conversation together. An analyst can open a cited case, check the diagnosis against its timeline and ask a narrower question without reconstructing the search.
 
-> This is an independent portfolio project. All tickets, procedures and outcomes are synthetic. Public information about Chandigarh University's Gharuan campus supplies location context. The university did not provide these incident records or endorse this project. [Data sources and generation](campus_data/README.md)
+> This is an independent portfolio project. All tickets, procedures and outcomes are synthetic. Public information about Chandigarh University's Gharuan campus supplies location context. The university did not provide these incident records or endorse this project. [Data sources and generation](data/campus_data/README.md)
 
 ## An investigation in three questions
 
@@ -182,10 +182,10 @@ Activate the environment using `.\.venv\Scripts\Activate.ps1` in PowerShell or `
 ```sh
 python -m pip install -r requirements.txt
 npm --prefix web ci
-python prepare_assets.py
+python -m scripts.prepare_assets
 ```
 
-`prepare_assets.py` generates the local datasets, verifies the model files and checks the embedding dimensions. Use `--data-only` if you just want to inspect the synthetic data. The application needs the embedding model to run searches.
+`python -m scripts.prepare_assets` generates the local datasets, verifies the model files and checks the embedding dimensions. Use `--data-only` if you just want to inspect the synthetic data. The application needs the embedding model to run searches.
 
 ### 2. Environment variables
 
@@ -214,15 +214,15 @@ Keep database credentials, secret keys and provider tokens out of the web direct
 ### 3. Initialize the database
 
 ```sh
-python setup_db.py
+python -m scripts.setup_db
 ```
 
 Check the reported target counts before continuing. The first installation requires zero public relations and zero Auth users. Run it **before creating an account**. Do not point this routine at a shared database.
 
 ```sh
-python setup_db.py apply
-python worker.py
-python database_health.py
+python -m scripts.setup_db apply
+python -m app.db.worker
+python -m app.db.database_health
 ```
 
 The installer runs the SQL migrations in order, builds the casebook and activates CU-5.0. The worker drains pending embedding jobs. Expect the first run to take longer than a normal startup. The audit should report `"status": "ready"` and `"passed": true`. Installation spans multiple transactions. Inspect a failed stage before retrying.
@@ -232,7 +232,7 @@ The installer runs the SQL migrations in order, builds the casebook and activate
 **Terminal 1** · Start the API with the Python environment active.
 
 ```sh
-python -m uvicorn server:app --host 127.0.0.1 --port 8001
+python -m uvicorn app.api.server:app --host 127.0.0.1 --port 8001
 ```
 
 **Terminal 2** · Start Vite from the repository root.
@@ -245,27 +245,29 @@ Open [the workspace](http://localhost:5173), create an account and complete emai
 
 The API runs a background embedding worker. [Health](http://127.0.0.1:8001/health) checks the process, [readiness](http://127.0.0.1:8001/ready) checks the active dataset and index, and [OpenAPI](http://127.0.0.1:8001/docs) lists the API endpoints.
 
-**Initial administrator** · To manage assignments, roles and procedures, run `python bootstrap.py` locally and enter a confirmed account's email. It promotes one account only when no administrator exists. There are no bundled login credentials.
+**Initial administrator** · To manage assignments, roles and procedures, run `python -m scripts.bootstrap` locally and enter a confirmed account's email. It promotes one account only when no administrator exists. There are no bundled login credentials.
 
 ## Project structure
 
 ```text
 .
-├── server.py, assistant_service.py       API, authentication and chat turns
-├── planner.py, semantic.py               Structured intent and plan validation
-├── offline_planner.py, dialogue.py       Local interpretation and follow-ups
-├── incident_queries.py, reports.py       Scoped queries and result formatting
-├── retrieval.py, reranker.py             Candidate search and reranking
-├── grounding.py, evidence.py             Evidence checks and supporting records
-├── providers.py, quota.py                Model calls, fallback and usage
-├── model.py, worker.py                   Embeddings and indexing
-├── migration.sql, 002…011*.sql           Ordered schema, policies and indexes
-├── prepare_assets.py, setup_db.py        Local assets and database initialization
-├── campus_data/, casebook/               Location sources and diagnostic cases
-├── corpus4/, corpus5/                    History generation and outcome validation
-├── test_*.py, verify_*.py                Regression and retrieval checks
-├── web/                                  React workspace and browser tests
-└── docs/                                 Screenshots and test inputs
+├── app/
+│   ├── api/                    FastAPI routes and authentication
+│   ├── assistant/              Planning, dialogue and evidence checks
+│   ├── db/                     Connection settings, queries and worker
+│   ├── llm/                    Provider calls and quota tracking
+│   └── retrieval/              Embeddings, fusion and reranking
+├── data/
+│   ├── campus_data/            Location sources and generated fixtures
+│   ├── casebook/               Diagnostic examples
+│   ├── incident_history/       Historical records and shared events
+│   └── resolution_outcomes/    Verified and incomplete outcomes
+├── evaluation/                 Retrieval and dialogue benchmarks
+├── migrations/                 Ordered SQL migrations
+├── scripts/                    Setup and administration
+├── tests/                      Unit and integration checks
+├── web/                        React workspace and browser checks
+└── docs/                       Architecture and screenshots
 ```
 
 ## Testing
@@ -275,12 +277,12 @@ Run the checks against a dedicated synthetic installation after setup. The defau
 | Command | Coverage |
 | --- | --- |
 | `npm --prefix web run build` | TypeScript checks and production bundle |
-| `python -m unittest discover` | Planning, response scope, retrieval, privacy and frontend bundle checks |
-| `python test_live.py` | Live database permissions and incident operations in a rolled-back transaction |
-| `python database_health.py` | Edition, indexed documents, outcome consistency and stale vectors |
-| `python verify_grounding.py` | 40 known, ambiguous and unsupported queries |
-| `python verify_challenge.py` | 12 additional free-text retrieval cases |
-| `python -m corpus5.suite` | 510 scripted turns across 470 scenarios using the local planner |
+| `python -m unittest discover -s tests` | Planning, response scope, retrieval, privacy and frontend bundle checks |
+| `python -m tests.test_live` | Live database permissions and incident operations in a rolled-back transaction |
+| `python -m app.db.database_health` | Edition, indexed documents, outcome consistency and stale vectors |
+| `python -m evaluation.verify_grounding` | 40 known, ambiguous and unsupported queries |
+| `python -m evaluation.verify_challenge` | 12 additional free-text retrieval cases |
+| `python -m evaluation.dialogue_suite` | 510 scripted turns across 470 scenarios using the local planner |
 
 To include the database-backed unittest cases, run `$env:CAMPUS_TEST_DB = "1"` in PowerShell or `export CAMPUS_TEST_DB=1` in Bash before discovery. These tests assume the seeded counts and may perform transactional writes.
 
