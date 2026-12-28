@@ -1,5 +1,7 @@
 // Browser checks for the landing page. No account or model quota needed.
 import { chromium } from "playwright-core";
+const port = Number(process.env.ATLAS_TEST_PORT || 5173);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid test port");
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   channel: "chrome",
@@ -11,7 +13,7 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await page.goto("http://localhost:5173");
+  await page.goto("http://localhost:" + port);
   await page.locator('.unit canvas[tabindex="0"]').waitFor({ timeout: 15000 });
   assert.doesNotMatch(await page.title(), /demo/i);
   assert.doesNotMatch(
@@ -63,7 +65,7 @@ try {
       value: undefined,
     });
   });
-  await fallback.goto("http://localhost:5173");
+  await fallback.goto("http://localhost:" + port);
   await fallback.locator(".unit").waitFor();
   assert.ok(
     await fallback

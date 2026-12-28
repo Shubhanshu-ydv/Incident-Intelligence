@@ -1,4 +1,6 @@
 import { chromium } from "playwright-core";
+const port = Number(process.env.ATLAS_TEST_PORT || 5173);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid test port");
 import { randomUUID } from "node:crypto";
 const url = process.env.SUPABASE_URL.replace(/\/$/, "");
 if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)) process.exit(1);
@@ -29,7 +31,7 @@ try {
     if (r.status() >= 400)
       console.log("HTTP", r.status(), new URL(r.url()).pathname.split("/")[1]);
   });
-  await page.goto("http://localhost:5173");
+  await page.goto("http://localhost:" + port);
   stage = "password recovery screen";
   await page.getByRole("button",{name:"Forgot password?"}).click();
   await page.getByRole("button",{name:"Send reset link"}).waitFor();
