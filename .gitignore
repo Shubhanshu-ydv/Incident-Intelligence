@@ -1,0 +1,50 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.secrets
+*.dump
+*.backup
+*.sqlite*
+*.db
+*.log
+# Dependencies and generated files
+.runtime/
+.venv/
+venv/
+.model/
+*.onnx
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+# Reproducible data and evaluation outputs
+/campus_data/*.json
+/campus_data/*.csv
+/corpus4/*.json
+/corpus4/*.csv
+/corpus5/*.json
+/corpus5/*.csv
+/evaluation/
+*.zip
+*.tar.gz
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

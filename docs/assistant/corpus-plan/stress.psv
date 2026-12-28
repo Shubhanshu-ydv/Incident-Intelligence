@@ -1,0 +1,17 @@
+expected|service|question
+F1|Fee reconciliation|My statement shows the money on a bill I paid last year rather than on this semester's invoice.
+F2|Fee reconciliation|Accounts found all our transfers on the cleared list. None of those reference numbers are in the posting register.
+F3|Fee reconciliation|Course selection says settle fees first even after the accounts office confirmed my balance is zero.
+F4|Fee reconciliation|Paise pehle kate phir wapas account mein aa gaye. College mein koi receipt nahi hai.
+A1|Admit cards|My timetable is fine but I have nowhere to sit for just one exam even in the on-screen view.
+A2|Admit cards|Every exam shows the correct room online, yet I get white sheets even opening the file on another computer.
+A3|Admit cards|Exam venue was updated on the dashboard this morning. The notice in my inbox still sends me to a slip with the first room.
+A4|Admit cards|My hall ticket prints properly at home. The Student Care machine misses everything underneath the subject list.
+H1|Hostel Wi-Fi|Hostel ke lounge mein sabka net band hai, corridor mein chal raha hai.
+H2|Hostel Wi-Fi|All three levels of our accommodation have unusable wireless during evening study time, even though our phones show connected.
+H3|Hostel Wi-Fi|Since I changed my login details I have connectivity on my computer but my mobile keeps coming back to authentication.
+H4|Hostel Wi-Fi|Online classes aren't loading anywhere, even from home broadband. We can still play other videos from the hostel.
+U1|Uniform collection|Every pickup booked for two or later is being turned away. Everyone who came in the morning got their uniform.
+U2|Uniform collection|My revised time was accepted by the portal but the staff scan shows the date I cancelled.
+U3|Uniform collection|I got through the uniform check-in. They have no shirts left that fit me although the store shows stock.
+U4|Uniform collection|All passes work at window B and none work at window A even for the same booking.

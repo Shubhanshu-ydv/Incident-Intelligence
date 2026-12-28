@@ -1,0 +1,31 @@
+service|temporary|verify
+CUIMS sign-in|Accept deadline requests at the identity desk after ID checks|Sign in with a test account on a second device and verify its assigned role
+Lab network|Move the practical to an unaffected teaching lab|Load the course site from two wired benches and compare the instructor console
+Hostel Wi-Fi|Offer a supervised study room with a working connection|Repeat a test call on the affected floor during evening load
+Biometric attendance|Use a signed attendance register for the affected period|Compare the next device upload with the signed roster and check for double credit
+Library circulation|Issue a dated return slip and hold disputed fines for review|Verify the book is available and the borrower record shows one return
+Exam portal|Log a dated registration request with the exam office|Confirm the approved paper occurs once on the final registration receipt
+Scholarship portal|Accept a dated copy at the scholarship desk|Match the application reference and eligibility decision to the published list
+Fee reconciliation|Register a payment dispute without requesting another debit|Compare the term ledger against settlement and verify a single credit
+Course enrolment|Record the requested section with the registrar|Check that the approved section appears on both student and instructor rosters
+Learning platform|Collect submissions through the approved course contingency channel|Check a sample upload from student submission through instructor review
+Digital library|Offer access at a licensed library terminal|Open a licensed test article through the off-campus library route
+Auditorium projection|Move the session to a room with a tested display|Run a slide deck from the lectern and confirm visibility from the rear seats
+CUIMS notices|Publish an approved copy on the department noticeboard|Compare publication dates and audience access against the approved circular
+Admit cards|Refer the student for an exam-office stamped copy|Open a dummy hall ticket on two readers and verify all printed fields
+Hostel allocation|Ask residence staff to record a provisional placement request|Confirm one room assignment and match the occupancy register
+Mess entitlement|Use a signed meal exception slip for the affected sitting|Check the meal roster against the next sitting and exclude duplicate consumption
+Education loans|Log a dated document receipt at the finance desk|Match the acknowledged document version to the lender checklist
+Exchange applications|Have the international office timestamp receipt|Verify the destination and submission receipt against the application register
+Uniform collection|Record a signed collection request at the store|Reconcile the issue slip with stock and check the student entitlement once
+Wellbeing appointments|Offer private scheduling through the counselling desk|Use a dummy appointment to verify availability and private confirmation
+3D printing lab|Reserve a later supervised lab slot|Run an approved sample job and verify that the quota is charged once
+SEM lab|Arrange a replacement supervised instrument slot|Match one authorised booking with the operator log and access window
+Incubator mentoring|Record provisional requests with the programme coordinator|Verify that both mentor and student calendars show one matching slot
+Student help desk|Issue a numbered acknowledgement at the counter|Trace a sample request from acknowledgement to the correct team queue
+Lecture attendance|Retain an instructor-signed register|Compare the exported attendance sheet against the instructor register
+Exam results|Record a dated result review request|Match a test statement against the approved result register and publication version
+Programming practical|Collect a timestamped submission in the approved lab repository|Run a sample submission through grading and check for a single recorded score
+Fee concessions|Hold the disputed concession for finance review|Recalculate an authorised example and reconcile the net fee once
+Transcript requests|Issue a dated acknowledgement from the registrar|Check a test transcript against the academic record and dispatch register
+Student Wi-Fi|Offer supervised access at a campus computer centre|Test reconnection across two access points and confirm campus resource access

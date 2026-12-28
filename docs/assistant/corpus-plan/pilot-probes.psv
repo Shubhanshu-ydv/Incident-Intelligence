@@ -1,0 +1,17 @@
+expected|service|question
+F1|Fee reconciliation|Tuition shows as outstanding even though a payment voucher has appeared in my older term.
+F2|Fee reconciliation|The bank's end of day file confirms payment, but nobody in that batch got a university receipt.
+F3|Fee reconciliation|Why does enrolment still say I owe money when my current bill already shows nothing due?
+F4|Fee reconciliation|My statement has a debit followed by a matching credit and CU still shows my dues.
+A1|Admit cards|Only one of my exams has no room listed before I try printing the ticket.
+A2|Admit cards|Hall ticket preview has my seat for each subject, every downloaded page is empty.
+A3|Admit cards|The current version is available on the exam page, but the link in my message keeps serving the old venue.
+A4|Admit cards|The hall slip looks right in my browser but only the printer in our office cuts the lower half off.
+H1|Hostel Wi-Fi|The lounge in our residence lost internet but the study area next door still works on all our laptops.
+H2|Hostel Wi-Fi|Video lectures keep freezing across most floors at 9 pm, but breakfast time is fine.
+H3|Hostel Wi-Fi|My phone started asking me to sign in over and over after a credential change. My laptop is OK in the same room.
+H4|Hostel Wi-Fi|Hostel internet works for everything except that one lecture streaming site. My friends off campus can't open it either.
+U1|Uniform collection|The uniform counter accepts everyone scheduled before noon but rejects all the later appointments.
+U2|Uniform collection|My new pickup time appears in the confirmation but the desk still has my original appointment.
+U3|Uniform collection|My uniform code works and the appointment is right but my size is unavailable at the counter.
+U4|Uniform collection|The pass is recognised at the next counter. Only one scanner fails on everybody's code.

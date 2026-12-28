@@ -1,0 +1,65 @@
+cause|report|observation|attempt_result|attempt|minutes|impact
+F1|I paid before choosing the new semester.|The receipt carries the term that ended in June and the new bill remains due.|failed|Reprinting the receipt reproduced the same term.|79|single
+F1|A late hostel move delayed my fee payment.|The latest payment sits under the archived semester tab after rollover.|none_recorded||148|single
+F1|Several renewals show a second charge due.|Earlier term statements show extra credits matching the new invoices.|partial|Accounts matched the credits manually but the term labels remained wrong.|312|group
+F1|Nayi fees ka credit old term mein hai.|The previous semester now shows a surplus equal to the current fee.|failed|A fresh statement export kept the old period.|105|single
+F2|The cashier can trace a settled transfer but my receipt is missing.|The end-of-day settlement contains a row that the posting log lacks.|none_recorded||95|single
+F2|All our evening tuition payments disappeared.|The closing bank report is complete. No ledger postings exist for the evening run.|failed|The next scheduled statement refresh left the batch missing.|381|group
+F2|Fee file received but no credits issued after lunch.|The bank marked the batch final. The posting register jumps over its sequence number.|partial|A comparison identified all references but did not issue credits.|162|group
+F2|Bank se settlement ho gaya par accounts mein entry nahi aayi.|The confirmed transfer is in the clearing file only, with no reversal.|failed|The morning reconciliation view still excluded the transfer.|924|deadline
+F3|My fee invoice is closed, why can't I select an elective?|Enrolment still shows a finance restriction although no amount is outstanding.|failed|Changing browsers did not remove the restriction.|32|single
+F3|Revaluation fees cleared but my registration stays blocked.|The signed receipt and current ledger agree on a zero balance.|partial|The help desk confirmed eligibility but the restriction remained.|58|deadline
+F3|Dues clear hain, course selection phir bhi band hai.|The registration screen was last refreshed before the last approved credit.|none_recorded||22|single
+F3|Several students with fully paid invoices cannot register.|Eligibility records still show the balance saved before the payment window closed.|failed|Opening the next registration slot did not refresh the holds.|137|group
+F4|The fee amount came back overnight.|The bank marked the debit reversed, no campus entry exists.|none_recorded||1160|single
+F4|My fee debit shows as cancelled after a timeout.|The final payment advice shows a compensating credit rather than a settled transaction.|failed|Checking the campus receipt archive found no payment.|173|deadline
+F4|Payment ka refund aa gaya par fees pending hai.|Bank balance returned to the original amount. The settlement file has no transfer.|partial|The service desk confirmed the bank return but needed the final settlement register.|1581|single
+F4|I saw a success alert and a reversal on the same day.|The final disposition is returned. The invoice remains unpaid.|none_recorded||318|single
+A1|My exam slip has a date and time but nowhere to go for maths.|Only one subject lacks a room on screen before download.|failed|Downloading from a different browser left the room absent.|51|deadline
+A1|A supplementary paper is missing its seating location.|The preview itself shows a dash under venue while other subjects show rooms.|none_recorded||122|single
+A1|Exam ke ek paper mein seat number nahi aaya.|Classmates taking the same elective also lack a venue on screen.|partial|The exam desk located the approved room but printed tickets still lacked it.|64|group
+A1|An entire section sees an incomplete hall slip.|Only the practical exam has an empty room field in the portal view.|failed|Generating another printout preserved the empty field.|96|group
+A2|Exam slip opens as five white pages.|I can read the full seat chart online including every room before exporting.|failed|A new download on a lab PC was also blank.|29|deadline
+A2|My phone shows seat details but every saved hall ticket is empty.|The result is identical in two PDF readers and on a laptop.|partial|The desk confirmed the data in preview but could not issue a usable copy.|69|single
+A2|Exam portal pe sab sahi hai par PDF mein kuch nahi.|All papers render in the web view and none appear in the file.|none_recorded||39|single
+A2|The full export is unreadable for our entire class.|The browser preview has a valid venue and date for every paper.|failed|Selecting individual paper exports still returned blank pages.|176|group
+A3|The message from exams sends me to an old seating plan.|A fresh portal copy shows the approved move to another room.|partial|A direct download helped the caller but other recipients retained the outdated link.|65|group
+A3|Yesterday's hall ticket link still shows my first seat.|Today's direct download has a new venue, both documents are otherwise readable.|none_recorded||19|deadline
+A3|Email se hall ticket alag hai, portal pe updated hai.|The notice predates the corrected venue list.|failed|Reopening the message in another app retrieved the archived file.|73|single
+A3|The exam notification and the current portal disagree on building.|Another student in the same group found the same mismatch through the message link.|partial|Reading the corrected timetable helped the group locate the room while staff corrected the publication.|45|group
+A4|Instructions disappear at the bottom when the desk prints my hall ticket.|The original file shows the footer and the library printer reproduces it.|failed|Downloading the ticket again made no difference.|15|single
+A4|Printed exam sheet cuts through the final row.|A second print queue at the same desk produces a full page.|partial|The backup queue served urgent requests while the first remained cropped.|42|group
+A4|Hall ticket ka right side print nahi hua.|The document is complete in the viewer but clipped at one printer.|none_recorded||26|single
+A4|All copies at the counter lose the last exam timing.|Print preview is correct on a different machine using another queue.|failed|A fresh bundle of paper still produced cropped pages.|36|deadline
+H1|Every laptop in the hostel recreation room lost wireless at once.|Outside the shared room the same devices reconnect.|partial|Moving the group to the corridor restored class access temporarily.|88|group
+H1|Common area lost connectivity right after the cleaning break.|Bedrooms and the next study room are fine on the residence network.|failed|Rejoining the network in the lounge did not work.|52|group
+H1|Hostel ke TV room mein net nahi chal raha.|The corridor and stairwell work. Every device at the shared table fails.|none_recorded||109|group
+H1|Even in the morning the residence lounge has no signal.|The issue follows the room and not the time of day.|failed|A different test laptop could not connect there.|157|group
+H2|Three hostel floors report choppy lectures during evening revision.|Daytime tests on the same devices are healthy.|partial|Audio-only mode helped individual callers but other rooms still stalled.|1460|group
+H2|Residence internet works until everyone starts streaming after dinner.|Multiple floors remain associated but lose throughput together.|none_recorded||1538|group
+H2|Raat mein sabhi floors par online class atak jaati hai.|The network returns to normal after evening classes finish.|failed|Changing devices during the peak window did not improve playback.|1490|group
+H2|Exam preparation streams buffer across the whole residence at night.|The common room and bedrooms both slow at peak study time.|partial|An alternative study area helped some residents while load remained high.|2870|deadline
+H3|I updated my college login and now only my mobile cannot join the residence network.|The same account connects from a newly configured tablet.|none_recorded||14|single
+H3|My phone asks to reconnect every minute in the hostel.|My laptop keeps streaming uninterrupted beside it after my sign-in reset.|failed|Restarting the phone left the saved connection unchanged.|38|single
+H3|Hostel wifi laptop pe chal raha hai sirf phone login nahi ho raha.|The issue follows one handset through several coverage areas.|failed|A test in another wing reproduced the prompt.|28|single
+H3|Residence wireless keeps showing a sign-in loop on my older tablet.|A new phone and the room's other devices connect normally.|partial|The student joined by laptop while the tablet remained offline.|56|single
+H4|Only the recorded lecture page is down at the hostel.|Commuters reproduce the failure from a separate network while other streams work.|partial|A previous recording was available but the live player remained down.|122|group
+H4|Our lecture stopped at the same moment at home and in residence.|The player shows a playback error while other university tools load.|none_recorded||79|group
+H4|Hostel aur ghar dono mein lecture player band hai.|An unrelated video service is working for both groups.|failed|Changing wireless networks did not restore the class.|91|deadline
+H4|The residence help desk received complaints from distance learners too.|Only the teaching stream fails, including on mobile data.|partial|Text notes covered part of the session while support investigated.|205|group
+U1|Students with uniform appointments after lunch cannot collect.|The early shift passed but every later booking is absent at all desks.|failed|Moving the afternoon line to the next desk did not help.|41|group
+U1|Only the first part of the uniform issue list is visible.|The last accepted time is before noon despite valid later confirmations.|none_recorded||67|group
+U1|Uniform counter pe subah ke pass hi accept ho rahe hain.|All afternoon appointments are missing from the printed roster too.|partial|Staff confirmed later bookings individually but the queue remained blocked.|35|deadline
+U1|Morning uniform collection went smoothly. The next group was rejected.|Every student in the second shift has a booking confirmation.|failed|Rescanning the group after lunch made no difference.|73|group
+U2|I moved my uniform pickup to Friday but the counter shows Tuesday.|The portal displays the revised appointment as accepted.|failed|Printing the same barcode again retained Tuesday.|24|single
+U2|My changed uniform booking appears in the calendar only.|The pickup desk opens the original slot when it scans the pass.|none_recorded||37|single
+U2|Uniform pickup ki date badli thi par desk pe pehle waali aa rahi hai.|A new confirmation exists but the linked booking at the desk is cancelled.|partial|Staff verified the new date but could not validate the original pass.|44|single
+U2|All rescheduled uniform bookings from last week point to earlier times.|Unchanged bookings work at the same station.|failed|A second scanner also showed the previous times.|101|group
+U3|The counter approved my uniform request but had no trousers in my size.|The register lists two available pairs. The stock shelf is empty.|partial|A reservation was placed pending the next delivery.|1825|single
+U3|Uniform pickup shows success but my size hasn't arrived.|The desk found the order and no issue was recorded.|none_recorded||3011|single
+U3|Pass chal gaya par uniform ka size available nahi hai.|Only one size is missing even though the system shows stock.|partial|Stores held back a replacement from the next shipment.|1530|group
+U3|Our kit appointments were valid but one shirt size ran out.|Delivery tracking still shows the parcel on its way to stores.|failed|Reprinting the issue register continued to show items available.|2320|group
+U4|One uniform station cannot read any pass.|The queue next to it accepts the same screens immediately.|partial|Moving the queue kept service available at reduced capacity.|57|group
+U4|Paper and mobile passes both fail at the left uniform counter.|The same passes work at the right counter.|failed|Cleaning a sample print did not help.|66|group
+U4|Uniform ka QR sirf dusre scanner pe chala.|Other students see the same difference between the two readers.|none_recorded||43|group
+U4|Every uniform pass fails when a particular reader is used.|The booking dates are correct and a spare reader accepts the test pass.|partial|A spare device restored one service lane during replacement.|93|deadline

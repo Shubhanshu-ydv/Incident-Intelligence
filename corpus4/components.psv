@@ -1,0 +1,31 @@
+service|missing|duplicate|expired|clock|stale|queue|format|capacity
+CUIMS sign-in|programme access role|campus profile|account activation link|login challenge|recovery email hint|account unlock request|admission number|device session
+Lab network|lab VLAN assignment|workstation address|device registration|scheduled lab access|course server address|lab device enrolment|equipment asset tag|guest workstation connection
+Hostel Wi-Fi|residence network group|device registration|guest wireless pass|night access window|residence assignment|wireless activation request|residence ID|shared study room connection
+Biometric attendance|instructor roster entry|attendance swipe|reader registration|practical start time|lecture room|manual correction request|course section code|offline scan buffer
+Library circulation|borrowing entitlement|overdue charge|visitor library pass|return deadline|shelf location|reservation notice|accession number|book renewal
+Exam portal|supplementary paper|exam application|exam session link|application cutoff|approved subject list|form acknowledgement|paper code|supplementary registration
+Scholarship portal|income proof requirement|renewal application|verification link|renewal deadline|award status|reviewer assignment|certificate date|supporting attachment
+Fee reconciliation|instalment reference|late charge|payment link|late fee cutoff|payment history|receipt notification|bank reference|receipt export
+Course enrolment|prerequisite exemption|elective selection|registration invitation|add period|section capacity|section change request|subject code|elective preference
+Learning platform|teaching assistant role|course tile|assignment link|submission deadline|assignment instructions|plagiarism report|attachment name|submission storage
+Digital library|publisher entitlement|reading list citation|remote access link|loan expiry time|journal collection|document delivery request|article identifier|concurrent e-book reader
+Auditorium projection|lectern display profile|room reservation|wireless presentation pass|event start time|welcome slide|presentation upload|slide filename|wireless presenter
+CUIMS notices|department audience|notice delivery|attachment link|publication time|pinned announcement|approval request|notice title|announcement attachment
+Admit cards|supplementary exam|paper listing|admit card link|ticket release time|student photograph|batch print request|candidate name|bulk print
+Hostel allocation|approved accessibility preference|room offer|room acceptance link|offer expiry time|hostel preference|room change request|block identifier|room preference
+Mess entitlement|special meal entitlement|meal deduction|guest meal pass|dinner cutoff|selected dining hall|meal plan change|card number|guest booking
+Education loans|approved course duration|loan application|bank verification link|offer expiry date|branch address|signature request|loan reference|letter generation
+Exchange applications|host department|module selection|nomination invitation|partner deadline|partner availability|credit approval request|module code|partner nomination
+Uniform collection|size preference|collection booking|pickup barcode|appointment time|collection location|replacement request|kit code|collection slot
+Wellbeing appointments|appointment category|reminder message|appointment link|consultation start time|available session|rescheduling request|appointment date|waiting list
+3D printing lab|material permission|print job|project approval|printer booking|filament availability|design review request|model filename|print quota
+SEM lab|equipment certification|instrument reservation|training approval|instrument start time|maintenance calendar|sample review request|sample identifier|sample tray
+Incubator mentoring|mentor specialism|meeting invitation|video meeting link|mentor time slot|team contact|feedback request|team name|mentoring session
+Student help desk|service counter|support request|queue pass|desk opening time|current wait estimate|callback request|request category|waiting room
+Lecture attendance|co-teacher assignment|lecture entry|substitute permission|attendance cutoff|lecture venue|register approval|batch identifier|register export
+Exam results|internal assessment|practical mark|result download link|result release time|grade revision|revaluation request|grade symbol|marksheet export
+Programming practical|course runtime|build task|lab software entitlement|practical deadline|starter package|test execution|source filename|build worker
+Fee concessions|eligibility exemption|discount entry|award approval link|award activation date|approved percentage|concession appeal|award code|appeal attachment
+Transcript requests|transfer credit|dispatch charge|document download link|dispatch date|delivery address|signature task|degree title|document export
+Student Wi-Fi|student wireless profile|registered handset|visitor Wi-Fi pass|connection expiry time|device list|registration request|device nickname|simultaneous connection

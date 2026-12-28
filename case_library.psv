@@ -1,0 +1,31 @@
+service|symptom|finding|action|outcome
+Fee reconciliation|UPI success but the receipt is attached to an earlier semester|Term mapping disagreed with the accounts receipt|The accounts team corrected the term and confirmed one credit|resolved
+Fee reconciliation|Payment marked pending after a debit, no receipt, bank shows reversal|The settlement file contradicted the initial success notification|Posting against the notification left reconciliation incomplete. Accounts requested final bank confirmation|failed
+Fee reconciliation|Two identical debits, only one portal receipt|One debit matched the statement. The other still awaited settlement confirmation|Accounts matched one payment and opened a separate duplicate review|partial
+Fee reconciliation|Registration blocked although ledger shows zero dues|Payment cleared but the registration hold had not refreshed|Registrar reconciled the hold with the approved ledger and confirmed access|resolved
+Lab network|Instructor machine works, students on one bench cannot open course pages|Cable move disconnected the bench uplink|Campus IT restored the labelled connection and verified two student stations|resolved
+Lab network|Wired desktops show a valid address, internal pages open but external names fail|The lab DNS forwarder missed a configuration change|Browser restarts did not restore name resolution|failed
+Lab network|No new machines can join, existing PCs stay online|Address leases were exhausted|A temporary allocation restored one room while capacity review continued|partial
+Lab network|Internet works at the instructor desk only after a power interruption|Bench power and switch status were not recorded|The duty technician requested both readings before selecting a fix|unknown
+Hostel Wi-Fi|Calls drop every evening across floors during study hours|Evening capacity saturation coincided with lecture streaming|Coverage balancing restored lectures on two floors. The third still had interruptions|partial
+Hostel Wi-Fi|Connected in corridor, common room shows no signal after maintenance|A single access point lost its uplink|The wireless team restored the connection and confirmed lecture playback|resolved
+Hostel Wi-Fi|Only one phone disconnects while the laptop next to it works|A building-wide outage was suspected without a second affected device|Repeating building-wide checks did not isolate the device issue|failed
+Student Wi-Fi|Returning students connect, freshers get a login loop|The new intake was missing from the enrolment feed|Network services refreshed approved eligibility and verified a test account|resolved
+Student Wi-Fi|A call freezes when walking between two lecture rooms|Roaming profile inconsistencies were suspected but the access point telemetry was incomplete|The analyst requested a timed roaming trace|unknown
+CUIMS sign-in|Freshers land back at login while continuing students register|Identity feed omitted recently approved enrolments|Support reconciled the roster and verified sign-in on a test account|resolved
+CUIMS sign-in|Registration deadline rush, all cohorts see sign-in loops|Session capacity was constrained across several programmes|A capacity change restored sign-in but final submission was still delayed|partial
+CUIMS sign-in|Campus login works on one browser only|An account lock was assumed despite a working session|Repeated password resets failed to isolate the browser-specific problem|failed
+Library circulation|A returned book still shows on loan after the counter went offline|One counter retained the return records|Librarian checked for duplicates and reconciled the offline batch|resolved
+Library circulation|Receipt printed at both desks yet the app shows overdue|The loan view refreshed only after the nightly sync|The account display recovered while a fee dispute remained open|partial
+Exam portal|Only one elective causes a blank submission response|The course catalogue omitted the elective code|The examination office corrected the mapping and verified a test submission|resolved
+Exam portal|Submit button freezes for multiple courses at cutoff|The first request might already be queued|Repeated submission produced no confirmation and left the original outcome uncertain|failed
+Biometric attendance|Scanner beeped but register empty after changing the lecture time|The attendance slot was still mapped to the old timetable|Attendance office reconciled original events to the corrected period|resolved
+Biometric attendance|Scans delayed across several rooms after lunch|Event counts disagreed across the readers and server|The support team obtained anonymized counts before deciding whether to replay events|unknown
+Scholarship portal|Renewal documents upload but remain pending|The review queue restarted after maintenance|New submissions received receipts while earlier uploads required reconciliation|partial
+Transcript requests|Older degree holders cannot move beyond document verification|The retired programme identifier was missing from the new mapping|Registrar mapped the approved legacy code and verified a request progressed|resolved
+Digital library|Campus journal access works, remote access asks for payment|The off-campus access setting was not yet verified|Reopening the same publisher link did not restore institutional access|failed
+Admit cards|Blank hall ticket after a template change|An older PDF renderer rejected the revised template|The examination team restored a compatible format and verified the course list|resolved
+Learning platform|Upload shows a receipt but the course page still says draft|A delayed confirmation task was identified|The receipt was reconciled but the draft indicator still needed a refresh|partial
+Course enrolment|Approved elective missing after section merge|A stale section code was still published|Timetable team corrected the association and checked for clashes|resolved
+Exam results|Grade missing in a single subject with mixed section reports|Both a stale elective code and a missed roster update were plausible|The results office requested the affected section list|unknown
+Programming practical|Compilation fails for one starter project after a lab refresh|The project referenced an older dependency bundle|Updating the compiler alone did not restore the starter project|failed
