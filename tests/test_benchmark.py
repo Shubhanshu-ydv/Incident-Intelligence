@@ -10,14 +10,21 @@ from evaluation.encoders import documents
 
 class BenchmarkTests(unittest.TestCase):
     def test_ranks_are_distinct_events_and_metrics_have_different_denominators(self):
-        rows = [{"event": k} for k in ["X", "A", "A", "B", "C", "D", "E"]]
+        rows = [
+            {"event": k, "service": "books"}
+            for k in ["X", "A", "A", "B", "C", "D", "E"]
+        ]
         ids = list(distinct(range(len(rows)), rows))
         self.assertEqual(ids, [0, 1, 3, 4, 5, 6])
-        scores = measure(ids, rows, {"A", "E"})
+        scores = measure(ids, rows, {("A", "books"), ("E", "books")})
         self.assertEqual(scores["recall5"], 0.5)
         self.assertEqual(scores["mrr5"], 0.5)
         self.assertEqual(scores["hit5"], 1.0)
-        self.assertEqual(measure([], rows, {"A"})["ndcg5"], 0.0)
+        self.assertEqual(measure([], rows, {("A", "books")})["ndcg5"], 0.0)
+
+    def test_shared_event_is_not_automatically_the_correct_service(self):
+        rows = [{"event": "same", "service": "unrelated"}]
+        self.assertEqual(measure([0], rows, {("same", "books")})["hit5"], 0)
 
     def test_no_keyword_matches_does_not_assign_keyword_credit(self):
         dense = np.linspace(0.0, 1.0, 100)

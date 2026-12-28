@@ -88,7 +88,7 @@ def distinct(ids, rows):
 
 
 def measure(ids, rows, relevant):
-    events = [rows[i]["event"] for i in ids[:5]]
+    events = [(rows[i]["event"], rows[i]["service"]) for i in ids[:5]]
     hits = [i for i, event in enumerate(events, 1) if event in relevant]
     ideal = sum(1 / np.log2(i + 1) for i in range(1, min(5, len(relevant)) + 1))
     return dict(
@@ -110,7 +110,7 @@ def main():
     rows, queries = documents(), questions()
     labels = defaultdict(set)
     for row in rows:
-        labels[row["service"]].add(row["event"])
+        labels[row["service"]].add((row["event"], row["service"]))
     if any(q["service"] not in labels for q in queries):
         raise ValueError("Unknown expected service")
     texts = [q["question"] for q in queries]
