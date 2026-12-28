@@ -5,6 +5,7 @@ import re
 from app.retrieval.model import MODEL, embed
 from app.db.incident_queries import conditions
 from app.retrieval.reranker import rerank
+from app.retrieval.language import translated_symptom
 
 TICKET_FLOOR = 0.48
 TEXT_FLOOR = 0.37
@@ -79,8 +80,22 @@ def relevant(row, query=""):
     return cosine >= 0.40 and logit is not None and logit >= -3.5
 
 
+def compatible_observations(query, row):
+    """A successful preview rules out records with an already broken preview."""
+    if not re.search(
+        r"\bpreviews? (?:is |looks? |was )?(?:correct|valid|fine|ok|works?|normal|good)\b",
+        query, re.I,
+    ):
+        return True
+    symptoms = " ".join(row.get("symptoms") or ())
+    return not re.search(
+        r"(?:no assigned venue|missing|empty|blank) (?:on|in) (?:the )?preview"
+        r"|preview (?:is |was )?(?:empty|blank|missing|wrong)\b", symptoms, re.I
+    )
+
+
 def filter_relevant(p, rows, query):
-    kept = [row for row in rows if relevant(row, query)]
+    kept = [row for row in rows if compatible_observations(query, row) and relevant(row, query)]
     if not kept:
         p.evidence_gap = True
     return kept
@@ -113,6 +128,8 @@ def symptom_text(text):
 def retrieve(db, p):
     current = None
     query = symptom_text(p.semantic)
+    if not p.active:
+        query = translated_symptom(query) or query
     if p.active:
         current = db.execute(
             "select *,xmin::text as row_version from incidents where incident_id=%s",
@@ -302,6 +319,8 @@ def retrieve(db, p):
             and s["applicability"]
         )
     ]
+    if not current and not p.matched:
+        selected = [row for row in selected if compatible_observations(query, row)]
     selected = distinct_events(selected)
     if not current and not p.matched:
 

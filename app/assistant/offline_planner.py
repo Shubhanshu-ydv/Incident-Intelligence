@@ -9,6 +9,7 @@ from app.assistant.dialogue import discourse, service_hint, FIELDS
 from app.assistant.response_scope import Reply, Part, Style, interpret, hits
 from app.assistant.query_plan import Plan
 from app.assistant.offline_intent import plan
+from app.retrieval.language import translated_symptom
 from app.db.incident_queries import groups
 
 
@@ -194,7 +195,12 @@ def prepare_local(question, active=None, history=(), db=None):
             return outcome
     from data.casebook.diagnose import route as diagnostic_route
 
-    diagnostic = diagnostic_route(q, active, history, db)
+    description = None
+    if not active and not history and not re.search(
+        r"\b(?:(?:cu3|live|inc|hist)-\w+|count|rank|top|how many|list|average|compare|total|trend|status|block|search|similar)\b", q
+    ):
+        description = translated_symptom(question)
+    diagnostic = None if description else diagnostic_route(q, active, history, db)
     if diagnostic:
         return diagnostic
     prior_plan = scoped(q, active, history)
@@ -499,6 +505,13 @@ def prepare_local(question, active=None, history=(), db=None):
     def unclear(text):
         return done(Plan(active=active, clarification=text))
 
+    # A standalone code-mixed symptom can be investigated locally only
+    # after provider unavailability. Preserve explicit analytics and ticket scopes.
+    if description and not explicit and action in {"lookup", "clarify", "investigate"}:
+        if not request.parts:
+            request.parts = ["causes"]
+        return done(Plan(route="VECTOR", intent="recommend", semantic=description, filters=filters))
+
     if facts.route == "NONE":
         return done(facts)
     if narrative:
@@ -793,6 +806,12 @@ def prepare_local(question, active=None, history=(), db=None):
             if action == "lookup" and (explicit or (active and not filters and follow))
             else None
         )
+        if (
+            action == "lookup" and not ticket and not active
+            and not (set(filters) - {"period", "start", "end"})
+            and not re.search(r"\b(?:incidents?|reports?|tickets?|cases?|list|show|display|recent|latest|everything|all)\b", q)
+        ):
+            return unclear("Which incident ID or campus service should I check?")
         if ticket:
             filters = {"incident_id": ticket}
         if action == "average" and filters.get("status") in (
