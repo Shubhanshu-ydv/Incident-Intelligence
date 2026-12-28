@@ -4,17 +4,25 @@
 
 <h1 align="center">IncidentAtlas</h1>
 
+<p align="center">
+  <a href="https://github.com/Shubhanshu-ydv/Incident-Intelligence/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/Shubhanshu-ydv/Incident-Intelligence/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-ff631b"></a>
+</p>
+
 <p align="center"><strong>A campus service desk that connects active incidents to verified fixes through conversational search.</strong></p>
 
 <p align="center">
   <a href="#an-investigation-in-three-questions">Example investigation</a> ·
-  <a href="#screenshots">Screenshots</a> ·
+  <a href="#retrieval-results">Results</a> ·
+  <a href="docs/gallery.md">Screenshots</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#local-setup">Local setup</a> ·
   <a href="#testing">Testing</a>
 </p>
 
 ![IncidentAtlas campus overview showing the active queue, priority counts and assistant](docs/screenshots/overview.png)
+
+[Explore all 15 screenshots](docs/gallery.md) · [Read the evaluation methodology](docs/evaluation.md)
 
 ## Why build this?
 
@@ -38,6 +46,25 @@ The numbers answer different questions. **Three** is the evidence set selected f
 
 ![Assistant showing a possible cause, an evidence warning and three linked source tickets](docs/screenshots/answer.png)
 
+## Retrieval results
+
+<!-- metrics-start -->
+Across **160 symptom queries without ticket IDs**, the benchmark ranks 2,130 verified tickets and counts distinct events. A hit requires a ticket from the expected campus service in the first five results.
+
+| Ranking method | Hit@5 | Recall@5 | MRR@5 | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| Keyword | 82.50% | 4.71% | 0.758 | 0.668 |
+| Vector | 88.12% | 5.10% | 0.800 | 0.719 |
+| Hybrid | 89.38% | 5.20% | 0.805 | 0.731 |
+| Hybrid + MS MARCO | 91.25% | 5.56% | 0.866 | 0.792 |
+
+The comparison uses MiniLM and a common set of raw inputs. Recall counts all events for that service, so only a small fraction can fit in five slots. These service-level scores do not establish that a diagnosis is correct.
+
+**After application filtering**, a separate investigation replay returned only correct-service historical citations on 114/160 queries. It returned no historical evidence on 46. No response cited a ticket from a different service. The replay uses fixed plans to isolate retrieval from LLM behavior.
+
+The development suite passed **40/40 grounding checks**, **12/12 additional challenges** and **510/510 scripted turns**. The queries and incident histories are synthetic. [Compare all three encoders, both rerankers and language-specific results](docs/evaluation.md).
+<!-- metrics-end -->
+
 ## Key features
 
 - **Incident management** — Report a problem, filter the queue by campus location or severity, assign work, record attempts and review resolutions.
@@ -45,58 +72,6 @@ The numbers answer different questions. **Three** is the evidence set selected f
 - **Evidence review** — Separate verified fixes from workarounds, pending vendor responses and unconfirmed closures. Group related reports by event when weighing support.
 - **Procedures and analytics** — Browse diagnostic cases and procedures, inspect monthly trends and drill into individual records.
 - **Workspace controls** — Supabase authentication, User / Analyst / Admin roles, row-level access policies, a searchable command palette, light and dark themes, and a keyboard-accessible 3D companion.
-
-## Screenshots
-
-<details>
-<summary><strong>Sign-in, overview and account settings</strong></summary>
-
-![Sign-in with the interactive Atlas-01 companion](docs/screenshots/sign-in.png)
-
-![Campus dashboard in light mode](docs/screenshots/light.png)
-
-![Account and password settings](docs/screenshots/settings.png)
-
-</details>
-
-<details>
-<summary><strong>Report, triage and inspect an incident</strong></summary>
-
-![New incident form with location and service selectors](docs/screenshots/report.png)
-
-![Incident inventory with filters and pagination](docs/screenshots/incidents.png)
-
-![Workspace search for a historical ticket](docs/screenshots/search.png)
-
-![Incident record with diagnostics, resolution and related event information](docs/screenshots/incident.png)
-
-</details>
-
-<details>
-<summary><strong>Assistant, diagnostic cases, procedures and analytics</strong></summary>
-
-![Assistant starting screen with suggested questions](docs/screenshots/assistant.png)
-
-![Searchable library of diagnostic examples](docs/screenshots/casebook.png)
-
-![Procedure reader with applicability and verification steps](docs/screenshots/procedures.png)
-
-![Monthly activity, severity distribution and service categories](docs/screenshots/analytics.png)
-
-</details>
-
-<details>
-<summary><strong>Mobile layouts</strong></summary>
-
-<p align="center">
-  <img src="docs/screenshots/mobile-overview.png" width="38%" alt="Mobile incident queue in light mode">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/mobile-assistant.png" width="38%" alt="Mobile assistant showing evidence for LIVE-008">
-</p>
-
-</details>
-
-Screenshots use the running application with a temporary account. The account label is anonymized.
 
 ## Architecture
 
@@ -157,7 +132,7 @@ flowchart TD
 | Additional open reports | 30 |
 | Procedures | 30 |
 
-The initial dashboard has **2,430 tickets**, including **150 active** and **2,280 resolved**. The diagnostic library is separate from those totals. The repository contains the generators and their input tables. Data exports, model binaries and local evaluation results are rebuilt on demand.
+The initial dashboard has **2,430 tickets**, including **150 active** and **2,280 resolved**. The diagnostic library is separate from those totals. The repository contains the generators and their input tables. Data exports, model binaries and per-question logs are rebuilt locally. Only aggregate evaluation scores are tracked.
 
 ## Local setup
 
@@ -272,6 +247,8 @@ The API runs a background embedding worker. [Health](http://127.0.0.1:8001/healt
 
 ## Testing
 
+[GitHub Actions](.github/workflows/ci.yml) builds the web client, checks Python formatting and lint rules, scans tracked files, audits dependencies and runs tests with cloud model calls disabled. Database and signed-in browser checks run separately against a dedicated installation.
+
 Run the checks against a dedicated synthetic installation after setup. The default test run expects the root environment file and generated assets. Keep `ENABLE_FREE_LLM=false` and `CAMPUS_TEST_PROVIDERS` unset for repeatable local checks.
 
 | Command | Coverage |
@@ -295,8 +272,14 @@ node --env-file=.env web/smoke.mjs --history
 
 Use `node --env-file=.env web/smoke.mjs --semantic` to exercise live provider planning, follow-up filtering and diagnosis. This consumes provider quota.
 
+Use `ATLAS_TEST_PORT` to override the browser test port if Vite is running on a different localhost port. See the [benchmark guide](docs/evaluation.md) for model downloads, scoring and reproduction commands.
+
 ## Limitations and future improvements
 
 - **Synthetic evidence.** The same scenario families appear across the generated history. An independently authored, anonymized evaluation set would better measure generalization to unfamiliar reports.
 - **Diagnosis is conditional.** Agreement between historical cases does not establish the cause of an active incident. Analyst confirmation is still required. Future evaluations should track unsupported claims and missed clarifications by service.
 - **Deployment scope.** This is a single-campus portfolio build. Before operational use, validate policies with service owners, review data retention and provider access, and move process-local rate limits to shared storage for multi-instance deployments.
+
+## License
+
+The original source code and documentation are available under the [MIT License](LICENSE). External model weights, fonts, libraries and referenced university materials retain their own licenses and terms.
