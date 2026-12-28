@@ -1,0 +1,21 @@
+question|expected|followup|expected_next
+Where is LIVE-001 located?|A2|How severe is it?|High
+What is the severity of LIVE-002?|Critical|Which location?|E1
+Location of LIVE-003 please|Sukhna Hostel|Its status?|Open
+LIVE-004 ki location batao|D4|How severe is this incident?|High
+Tell me the severity for LIVE-005|Critical|Where was it reported?|Central Library
+Where did LIVE-006 happen?|DD1|What's its status?|Open
+Which block is LIVE-007 in?|B1|And its severity?|High
+What status does LIVE-008 have?|Open|Where is it?|B3
+How severe is LIVE-009?|Medium|Which building is that in?|B1
+Show location for LIVE-010|C2|Is it resolved yet?|Open
+LIVE-011 ka status kya hai?|Open|Which location is it in?|Central Library
+LIVE-012 kidhar hai?|D1|How serious is it?|Medium
+What is LIVE-013's severity?|High|Where is that incident?|D4
+Location for live 014|C2|What is its severity?|Critical
+Tell me the status of LIVE-015|Open|What location is that?|B3
+Where was live 016 reported?|Tagore Hostel|What is the status now?|Open
+LIVE-017 severity please|Critical|Which block?|A1
+Where is case LIVE-018?|B1|And the severity?|Medium
+What is the status of LIVE-019?|Open|Tell me its location|B2
+Give the location of LIVE-020|C3 Annexe|Is that still open?|Open
