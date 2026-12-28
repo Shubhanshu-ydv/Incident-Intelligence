@@ -65,13 +65,13 @@ def approved_observation(db, key):
     if not ref:
         return None
     row = db.execute(
-        "select affected_system,symptoms,is_synthetic from incidents where incident_id=%s",
+        "select title,description,affected_system,symptoms,is_synthetic from incidents where incident_id=%s",
         (key,),
     ).fetchone()
     if (
         isinstance(row, dict)
         and row.get("is_synthetic")
-        and all(row.get(k) == ref[k] for k in ("affected_system", "symptoms"))
+        and all(row.get(k) == ref[k] for k in ("title", "description", "affected_system", "symptoms"))
     ):
         return dict(service=ref["affected_system"], observations=ref["symptoms"])
     return None
