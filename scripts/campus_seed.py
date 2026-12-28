@@ -38,7 +38,7 @@ def compare(c, table, rows):
 
 
 def seed(c):
-    data = {t: load(OUT, name) for t in TABLES}
+    data = {t: load(OUT, name) for t, (name, _) in TABLES.items()}
     prepare(c)
     c.execute((BASE.parent / "migrations" / "004_university.sql").read_text(encoding="utf-8-sig"))
     for table, (_, key) in TABLES.items():
