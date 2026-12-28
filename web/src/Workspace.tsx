@@ -300,7 +300,7 @@ export function Dashboard({
             <div>
               <div className="eyebrow">
                 <i />
-                IQ–01
+                Atlas–01
               </div>
               <h3>AI assistant</h3>
               <p>Compare incidents and find verified fixes.</p>

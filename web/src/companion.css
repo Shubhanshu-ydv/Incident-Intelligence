@@ -177,7 +177,7 @@
 }
 .message > small:before {
   content: "";
-  background: url(/iq.svg) center/contain no-repeat;
+  background: url(/atlas.svg) center/contain no-repeat;
   width: 24px;
   height: 24px;
   flex: none;

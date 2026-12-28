@@ -1,6 +1,6 @@
 # Campus data and provenance
 
-IncidentIQ is an independent portfolio project. Chandigarh University's public materials provide location names and context for the Gharuan campus. All incidents, causes, timelines, service assignments, outcomes and procedures are fictional. They do not describe university infrastructure, actual incidents or official support practices.
+IncidentAtlas is an independent portfolio project. Chandigarh University's public materials provide location names and context for the Gharuan campus. All incidents, causes, timelines, service assignments, outcomes and procedures are fictional. They do not describe university infrastructure, actual incidents or official support practices.
 
 ## Building the CU-5.0 dataset
 

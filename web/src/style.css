@@ -1,4 +1,4 @@
-/* IncidentIQ | campus operations */
+/* IncidentAtlas | campus operations */
 :root {
   --surface: #f1f1ef;
   --panel: #fcfcfa;
@@ -606,7 +606,7 @@ aside {
   padding: 0 21px;
 }
 .side-brand .brand {
-  font-size: 18px;
+  font-size: 16px;
 }
 aside > small {
   margin: 32px 12px 13px;
@@ -1331,7 +1331,7 @@ dt {
     padding: 0 14px;
   }
   .side-brand .brand {
-    font-size: 16px;
+    font-size: 14px;
   }
   .hero-copy {
     padding: 30px 0 30px 25px;

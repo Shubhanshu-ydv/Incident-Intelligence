@@ -69,7 +69,7 @@ try {
     await fallback
       .locator(".unit")
       .evaluate((el) =>
-        getComputedStyle(el).backgroundImage.includes("iq-unit.png"),
+        getComputedStyle(el).backgroundImage.includes("atlas-unit.png"),
       ),
   );
   console.log(

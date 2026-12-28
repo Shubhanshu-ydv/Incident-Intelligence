@@ -78,7 +78,7 @@ const data = (e: any) => {
 };
 try {
   document.documentElement.dataset.theme =
-    localStorage.getItem("iq-theme") === "dark" ? "dark" : "light";
+    localStorage.getItem("atlas-theme") === "dark" ? "dark" : "light";
 } catch {}
 function Login({ auth, recovery=false, done=()=>{} }) {
   const [forgot, setForgot] = useState(false);
@@ -129,7 +129,7 @@ function Login({ auth, recovery=false, done=()=>{} }) {
             <h1>
               Incident
               <br />
-              Intelligence<span>.</span>
+              Atlas<span>.</span>
             </h1>
           </div>
           <Unit />
@@ -148,7 +148,7 @@ function Login({ auth, recovery=false, done=()=>{} }) {
             <div className="auth-title">
               <h2>{recovery ? "Set password" : forgot ? "Reset password" : signup ? "Create an account" : "Welcome back"}</h2>
               <p>
-                {recovery ? "Choose a new IncidentIQ password." : forgot ? "Enter your account email to receive a reset link." : signup
+                {recovery ? "Choose a new IncidentAtlas password." : forgot ? "Enter your account email to receive a reset link." : signup
                   ? "Use an email you can verify."
                   : "Sign in to your campus incident workspace."}
               </p>
@@ -196,7 +196,7 @@ function Login({ auth, recovery=false, done=()=>{} }) {
               <ArrowRight size={19} />
             </button>
             {forgot ? <button type="button" className="text-btn" onClick={()=>{setForgot(false);msg("");}}>Back to sign in</button> : recovery ? <button type="button" className="text-btn" onClick={()=>auth.auth.signOut({scope:"local"})}>Cancel and sign out</button> : <div className="auth-alt">
-              {signup ? "Already registered?" : "New to IncidentIQ?"}{" "}
+              {signup ? "Already registered?" : "New to IncidentAtlas?"}{" "}
               <button
                 type="button"
                 className="text-btn"
@@ -213,7 +213,7 @@ function Login({ auth, recovery=false, done=()=>{} }) {
             <div className="auth-note">
               <ShieldCheck size={19} />
               <span>
-                Use a unique IncidentIQ password. Never enter your university
+                Use a unique IncidentAtlas password. Never enter your university
                 password.
               </span>
             </div>
@@ -443,7 +443,7 @@ function Companion({ mood, expanded, context }) {
       <Unit compact mood={mood} />
       <div className="companion-copy">
         <div className="robot-status">
-          <strong>IQ–01</strong>
+          <strong>Atlas–01</strong>
           <span className="signal" aria-hidden="true">
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
               <i key={i} style={{ animationDelay: -0.14 * i + "s" }} />
@@ -2022,7 +2022,7 @@ function App() {
   if (failure)
     return (
       <article>
-        Cannot reach the Incident Intelligence API.{" "}
+        Cannot reach the IncidentAtlas API.{" "}
         <button onClick={() => location.reload()}>Retry</button>
       </article>
     );

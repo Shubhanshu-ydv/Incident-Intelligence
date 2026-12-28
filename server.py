@@ -44,7 +44,7 @@ async def lifespan(app):
     client.close()
 
 
-app = FastAPI(title="Incident Intelligence · CU campus simulation", lifespan=lifespan)
+app = FastAPI(title="IncidentAtlas · CU campus simulation", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv(

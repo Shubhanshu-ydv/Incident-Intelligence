@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="web/public/iq.svg" width="56" height="56" alt="">
+  <img src="web/public/atlas.svg" width="56" height="56" alt="">
 </p>
 
-<h1 align="center">IncidentIQ</h1>
+<h1 align="center">IncidentAtlas</h1>
 
 <p align="center"><strong>A campus service desk that connects active incidents to verified fixes through conversational search.</strong></p>
 
@@ -14,13 +14,13 @@
   <a href="#testing">Testing</a>
 </p>
 
-![IncidentIQ campus overview showing the active queue, priority counts and assistant](docs/screenshots/overview.png)
+![IncidentAtlas campus overview showing the active queue, priority counts and assistant](docs/screenshots/overview.png)
 
 ## Why build this?
 
 A student has paid their fees, but the portal still shows a balance. Searching for “payment” brings up receipts, incomplete investigations and fixes for several unrelated problems. A service desk analyst needs to know which earlier cases share this symptom, which fixes were verified and what still needs checking.
 
-IncidentIQ keeps the ticket, the evidence and the follow-up conversation together. An analyst can open a cited case, check the diagnosis against its timeline and ask a narrower question without reconstructing the search.
+IncidentAtlas keeps the ticket, the evidence and the follow-up conversation together. An analyst can open a cited case, check the diagnosis against its timeline and ask a narrower question without reconstructing the search.
 
 > This is an independent portfolio project. All tickets, procedures and outcomes are synthetic. Public information about Chandigarh University's Gharuan campus supplies location context. The university did not provide these incident records or endorse this project. [Data sources and generation](campus_data/README.md)
 
@@ -51,7 +51,7 @@ The numbers answer different questions. **Three** is the evidence set selected f
 <details>
 <summary><strong>Sign-in, overview and account settings</strong></summary>
 
-![Sign-in with the interactive IQ-01 companion](docs/screenshots/sign-in.png)
+![Sign-in with the interactive Atlas-01 companion](docs/screenshots/sign-in.png)
 
 ![Campus dashboard in light mode](docs/screenshots/light.png)
 

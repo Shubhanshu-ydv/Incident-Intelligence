@@ -18,8 +18,8 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 export function Brand() {
   return (
     <div className="brand">
-      <img src="/iq.svg" width={34} height={34} alt="" />
-      Incident<span>IQ</span>
+      <img src="/atlas.svg" width={34} height={34} alt="" />
+      Incident<span>Atlas</span>
     </div>
   );
 }
@@ -59,7 +59,7 @@ export function Mast() {
             set(!dark);
             try {
               localStorage.setItem(
-                "iq-theme",
+                "atlas-theme",
                 document.documentElement.dataset.theme,
               );
             } catch {}
@@ -122,14 +122,14 @@ export function Unit({ compact = false, mood = "" }) {
       <div className="unit-shadow" />
       <div
         className="unit"
-        style={{ backgroundImage: ready ? "none" : "url(/iq-unit.png)" }}
+        style={{ backgroundImage: ready ? "none" : "url(/atlas-unit.png)" }}
       >
         <canvas
           ref={canvas}
           data-mood={mood}
           tabIndex={ready ? 0 : -1}
           aria-label={
-            "IQ-01 campus assistant. Drag or use arrow keys to rotate. Home resets." +
+            "Atlas-01 campus assistant. Drag or use arrow keys to rotate. Home resets." +
             (mood ? " Tap or press Enter to wave." : "")
           }
           role="img"
@@ -147,7 +147,7 @@ export function Unit({ compact = false, mood = "" }) {
       {!compact && (
         <>
           <span className="unit-caption">
-            IQ–01<span>Campus assistant</span>
+            Atlas–01<span>Campus assistant</span>
           </span>
           <div className="unit-marks" aria-hidden="true">
             +<i />+<i />+
