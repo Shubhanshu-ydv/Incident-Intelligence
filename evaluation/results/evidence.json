@@ -1,0 +1,21 @@
+{
+  "all": {
+    "service_match": 95,
+    "abstained": 60,
+    "different_service": 5
+  },
+  "english": {
+    "service_match": 46,
+    "abstained": 10,
+    "different_service": 4
+  },
+  "hinglish": {
+    "service_match": 33,
+    "abstained": 27
+  },
+  "typo": {
+    "service_match": 16,
+    "abstained": 23,
+    "different_service": 1
+  }
+}
