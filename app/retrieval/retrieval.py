@@ -5,7 +5,7 @@ import re
 from app.retrieval.model import MODEL, embed
 from app.db.incident_queries import conditions
 from app.retrieval.reranker import rerank
-from app.retrieval.language import translated_symptom
+from app.retrieval.language import translated_symptom, repair_spelling, explicit_service
 
 TICKET_FLOOR = 0.48
 TEXT_FLOOR = 0.37
@@ -136,7 +136,7 @@ def retrieve(db, p):
     current = None
     query = symptom_text(p.semantic)
     if not p.active:
-        query = translated_symptom(query) or query
+        query = translated_symptom(query) or repair_spelling(query)
     if p.active:
         current = db.execute(
             "select *,xmin::text as row_version from incidents where incident_id=%s",
@@ -254,6 +254,12 @@ def retrieve(db, p):
             cases = same
         elif not cases or cases[0]["score"] < 0.55:
             return [], [], current
+    if not current and not p.matched and not p.filters.get("affected_system"):
+        # No change to the selected tool or database authorization. Never cite a
+        # different service when a user supplied a single recognizable one.
+        requested = explicit_service(query)
+        if requested:
+            cases = [c for c in cases if c["affected_system"] == requested]
     ranked = sorted(cases, key=alignment, reverse=True)
     if current and current["is_synthetic"] and ranked and not p.matched:
         # An observation unique to a branch is more useful than repeated boilerplate.

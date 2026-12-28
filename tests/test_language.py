@@ -38,6 +38,28 @@ class LanguageTests(unittest.TestCase):
                 self.assertIsNotNone(translated_symptom(q))
                 self.assertEqual(prepare(q)[0].route, "VECTOR")
 
+    def test_spelling_repair_requires_multiple_signals(self):
+        from app.retrieval.language import repair_spelling
+
+        self.assertEqual(repair_spelling("libary B1 LIVE-002"), "libary B1 LIVE-002")
+        self.assertEqual(
+            repair_spelling("libary retrned B1 LIVE-002"),
+            "library returned B1 LIVE-002",
+        )
+
+    def test_only_one_service_can_constrain_retrieval(self):
+        from app.retrieval.language import explicit_service
+
+        self.assertEqual(explicit_service("fee waiver receipt"), "Fee concessions")
+        self.assertIsNone(
+            explicit_service("exchange application and exam registration")
+        )
+        self.assertIsNone(explicit_service("the website is down"))
+
+    def test_vague_status_is_not_a_request_for_the_whole_inbox(self):
+        self.assertEqual(prepare("Help with my status")[0].route, "CLARIFY")
+        self.assertEqual(prepare("Show all incidents")[0].route, "SQL")
+
     def test_good_preview_conflicts_with_preexisting_preview_problem(self):
         bad = {"symptoms": ["One paper has no assigned venue on preview"]}
         self.assertFalse(

@@ -1,6 +1,10 @@
 """Normalize Roman Hindi symptoms for the English index without choosing a tool."""
 
+from collections import defaultdict
+from functools import lru_cache
 import re
+
+from data.campus import BASE, SERVICES
 
 # Keep descriptions of observations separate from explanations or recommended fixes.
 # Require both a domain term and a specific symptom. Never translate a bare service.
@@ -94,3 +98,73 @@ def translated_symptom(text):
     if re.search(r"\b(?:previous|purane|pichle) semester\b", words):
         details.append("previous semester")
     return " ".join([translations[0], *details])
+
+
+@lru_cache(maxsize=1)
+def vocabulary():
+    """Only the public service dictionary contributes spelling candidates."""
+    text = (BASE / "university_scenarios.psv").read_text(encoding="utf8").lower()
+    words = set(re.findall("[a-z]{5,}", text))
+    by_deletion = defaultdict(set)
+    for word in words:
+        for i in range(len(word)):
+            by_deletion[word[:i] + word[i + 1 :]].add(word)
+    return words, by_deletion
+
+
+@lru_cache(maxsize=2048)
+def correction(token):
+    words, by_deletion = vocabulary()
+    if token in words:
+        return token
+    possibilities = set(by_deletion.get(token, ()))
+    for i in range(len(token)):
+        shorter = token[:i] + token[i + 1 :]
+        if shorter in words:
+            possibilities.add(shorter)
+        if i:
+            swap = token[: i - 1] + token[i] + token[i - 1] + token[i + 1 :]
+            if swap in words:
+                possibilities.add(swap)
+    return next(iter(possibilities)) if len(possibilities) == 1 else token
+
+
+def repair_spelling(query):
+    # Do not change IDs, numbers, the stored user text, or structured filters.
+    # Require two independent misspellings before changing an otherwise valid query.
+    tokens = set(re.findall(r"\b[a-zA-Z]{5,24}\b", query))
+    changed = {
+        word: correction(word.lower())
+        for word in tokens
+        if correction(word.lower()) != word.lower()
+    }
+    if len(changed) < 2:
+        return query
+    return re.sub(r"\b[a-zA-Z]{5,24}\b", lambda m: changed.get(m[0], m[0]), query)
+
+
+def explicit_service(query):
+    """Use a single explicit service phrase as a consistency check on investigation hits."""
+    normalized = re.sub(r"[^a-z0-9]+", " ", query.lower())
+    services = {
+        row["name"]
+        for row in SERVICES
+        if re.search(
+            r"\b"
+            + re.escape(
+                re.sub(r"[^a-z0-9]+", " ", row["name"].lower()).removesuffix("s")
+            )
+            + r"s?\b",
+            normalized,
+        )
+    }
+    phrases = {
+        "Exam portal": r"exam(?:ination)? (?:registration|application|form)",
+        "Lecture attendance": r"lecture.*(?:absent|attendance|roll call)",
+        "Learning platform": r"learning (?:site|platform|portal)|lms",
+        "Fee concessions": r"(?:fee|tuition) (?:discount|waiver|concessions?)",
+    }
+    services.update(
+        k for k, v in phrases.items() if re.search(r"\b(?:" + v + r")\b", normalized)
+    )
+    return next(iter(services)) if len(services) == 1 else None
