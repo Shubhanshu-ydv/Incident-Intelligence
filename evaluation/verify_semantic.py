@@ -76,8 +76,9 @@ if __name__ == "__main__":
         lambda r: r["action"] == "rank" and "Showing 10 active" in r["answer"],
         lambda r: "LIVE-008" in r["sources"] and "B3" in r["answer"],
         lambda r: "204" in r["answer"] and "B1" in r["answer"],
-        lambda r: "stale term mapping" in r["answer"]
-        and "Prevention" not in r["answer"],
+        lambda r: (
+            "stale term mapping" in r["answer"] and "Prevention" not in r["answer"]
+        ),
         lambda r: "previous semester" in r["answer"].lower() and bool(r["sources"]),
         lambda r: "32 historical reports" in r["answer"],
         lambda r: "32 historical reports" in r["answer"] and bool(r["sources"]),

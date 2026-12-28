@@ -83,7 +83,7 @@ def focused(
                         "These are selected examples. Counts do not estimate the likelihood of a cause."
                     )
                 if len(counts) > 3:
-                    lines.append(f"{len(counts)-3} additional causes were recorded.")
+                    lines.append(f"{len(counts) - 3} additional causes were recorded.")
                 if sum(v == count for v in counts.values()) > 1:
                     lines.insert(0, "The evidence is tied. No single cause stands out.")
                 text = "\n".join(lines)
@@ -133,7 +133,7 @@ def focused(
                 lines.append("Verify — " + steps[-1].rstrip(".") + ".")
         if len(actions) > 3:
             lines.append(
-                f"{len(actions)-3} other fixes are documented. Narrow the search for more detail."
+                f"{len(actions) - 3} other fixes are documented. Narrow the search for more detail."
             )
         if sop and "procedure" not in parts and "procedure" not in reply.excluded:
             lines.append("Reference · " + sop["sop_id"])
@@ -158,7 +158,7 @@ def focused(
             + (
                 "."
                 if len(failures) == 1
-                else f" ({count} {'case' if count==1 else 'cases'})."
+                else f" ({count} {'case' if count == 1 else 'cases'})."
             )
             for x, count in failures.most_common(3)
         )

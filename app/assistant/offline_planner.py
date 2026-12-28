@@ -1,6 +1,5 @@
 """Offline conversation rules. Called only by the dispatcher during model outages."""
 
-
 from typing import Literal
 import re
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -196,8 +195,13 @@ def prepare_local(question, active=None, history=(), db=None):
     from data.casebook.diagnose import route as diagnostic_route
 
     description = None
-    if not active and not history and not re.search(
-        r"\b(?:(?:cu3|live|inc|hist)-\w+|count|rank|top|how many|list|average|compare|total|trend|status|block|search|similar)\b", q
+    if (
+        not active
+        and not history
+        and not re.search(
+            r"\b(?:(?:cu3|live|inc|hist)-\w+|count|rank|top|how many|list|average|compare|total|trend|status|block|search|similar)\b",
+            q,
+        )
     ):
         description = translated_symptom(question)
     diagnostic = None if description else diagnostic_route(q, active, history, db)
@@ -510,7 +514,14 @@ def prepare_local(question, active=None, history=(), db=None):
     if description and not explicit and action in {"lookup", "clarify", "investigate"}:
         if not request.parts:
             request.parts = ["causes"]
-        return done(Plan(route="VECTOR", intent="recommend", semantic=description, filters=filters))
+        return done(
+            Plan(
+                route="VECTOR",
+                intent="recommend",
+                semantic=description,
+                filters=filters,
+            )
+        )
 
     if facts.route == "NONE":
         return done(facts)
@@ -807,9 +818,14 @@ def prepare_local(question, active=None, history=(), db=None):
             else None
         )
         if (
-            action == "lookup" and not ticket and not active
+            action == "lookup"
+            and not ticket
+            and not active
             and not (set(filters) - {"period", "start", "end"})
-            and not re.search(r"\b(?:incidents?|reports?|tickets?|cases?|list|show|display|recent|latest|everything|all)\b", q)
+            and not re.search(
+                r"\b(?:incidents?|reports?|tickets?|cases?|list|show|display|recent|latest|everything|all)\b",
+                q,
+            )
         ):
             return unclear("Which incident ID or campus service should I check?")
         if ticket:

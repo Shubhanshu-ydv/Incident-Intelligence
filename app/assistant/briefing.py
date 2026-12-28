@@ -46,7 +46,9 @@ def public_examples():
             rows.extend(json.loads(path.read_text(encoding="utf8")))
             rows.extend(
                 json.loads(
-                    (OUT.parent / "resolution_outcomes" / path.name).read_text(encoding="utf8")
+                    (OUT.parent / "resolution_outcomes" / path.name).read_text(
+                        encoding="utf8"
+                    )
                 )
             )
         return {r[key]: r for r in rows}
@@ -71,7 +73,10 @@ def safe_payload(current, primary, other, sop, focus):
         def approved(row, reference, keys):
             # Reject edited input before constructing a model payload. Some
             # historical projections omit the description, which is never sent.
-            checked = (*keys, *(k for k in ("title", "description") if k in row and k in reference))
+            checked = (
+                *keys,
+                *(k for k in ("title", "description") if k in row and k in reference),
+            )
             if not row.get("is_synthetic") or any(
                 row.get(k) != reference[k] for k in checked
             ):

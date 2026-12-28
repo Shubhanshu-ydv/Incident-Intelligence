@@ -49,7 +49,7 @@ def build():
         minutes = int(r["minutes"])
         end = start + timedelta(minutes=minutes)
         event = dict(
-            id=f"CU3-{n+1:03}",
+            id=f"CU3-{n + 1:03}",
             branch=branch,
             service=service,
             location=place["location"],
@@ -125,7 +125,9 @@ def install(db):
     digest = hashlib.sha256(
         json.dumps([MODEL, data, TRIAGE], sort_keys=True).encode()
     ).hexdigest()
-    db.execute((ROOT.parents[1] / "migrations" / "008_casebook.sql").read_text(encoding="utf8"))
+    db.execute(
+        (ROOT.parents[1] / "migrations" / "008_casebook.sql").read_text(encoding="utf8")
+    )
     db.execute("select pg_advisory_xact_lock(8032261)")
     existing = db.execute(
         "select digest from ii_case_editions where edition=%s", (EDITION,)

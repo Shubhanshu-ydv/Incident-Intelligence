@@ -4,7 +4,11 @@ A valid or rejected model decision is terminal. Only unavailable models can
 delegate interpretation to the offline planner. No database means offline use.
 """
 
-from app.assistant.offline_planner import decision as decision, normalize as normalize, prepare_local
+from app.assistant.offline_planner import (
+    decision as decision,
+    normalize as normalize,
+    prepare_local,
+)
 
 
 def prepare(question, active=None, history=(), db=None):

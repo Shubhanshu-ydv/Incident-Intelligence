@@ -230,7 +230,7 @@ def failure_rate(db, p):
     if not row["n"]:
         return "No verified resolved cases in this selection.", [], None
     return (
-        f"{row['failed']/row['n']:.1%} of verified resolved incidents recorded a failed attempt ({row['failed']} of {row['n']}).",
+        f"{row['failed'] / row['n']:.1%} of verified resolved incidents recorded a failed attempt ({row['failed']} of {row['n']}).",
         [],
         None,
     )

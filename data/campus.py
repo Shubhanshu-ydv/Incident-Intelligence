@@ -122,7 +122,9 @@ def records():
 
 
 def prepare(c):
-    c.execute((BASE.parent / "migrations" / "003_campus.sql").read_text(encoding="utf-8-sig"))
+    c.execute(
+        (BASE.parent / "migrations" / "003_campus.sql").read_text(encoding="utf-8-sig")
+    )
     c.execute("alter table campus_spaces add column if not exists source text")
     c.execute(
         """insert into campus_spaces(location,department,room,source)

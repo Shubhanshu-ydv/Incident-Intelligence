@@ -80,7 +80,7 @@ def load():
     for i, s in enumerate(rows):
         s.sites = list(map(int, s.locations.split()))
         s.branches = [tuple(b.split("~")) for b in (s.branch_a, s.branch_b)]
-        s.sop = f"SOP-CU{i+1:02}"
+        s.sop = f"SOP-CU{i + 1:02}"
     return rows
 
 
@@ -173,7 +173,7 @@ def build():
         severity = rng.choices(["Low", "Medium", "High", "Critical"], [12, 44, 35, 9])[
             0
         ]
-        key = f"HIST-{n+1:04}"
+        key = f"HIST-{n + 1:04}"
         families[index].append(key)
         title = s.service + " · " + [s.headline, clue, s.symptom][(serial // 2) % 3]
         symptoms = [s.symptom, clue]
@@ -192,12 +192,12 @@ def build():
         history.append(record)
         fixes.append(
             dict(
-                resolution_id=f"RES-{n+1:04}",
+                resolution_id=f"RES-{n + 1:04}",
                 incident_id=key,
                 root_cause=cause,
                 diagnostic_steps=[
                     s.diagnose,
-                    f'Confirmed at {place["location"]} — {clue.lower()}.',
+                    f"Confirmed at {place['location']} — {clue.lower()}.",
                     f"{s.owner} checked the affected period against the last working record.",
                 ],
                 resolution_steps=[fix, s.verify],
@@ -211,7 +211,7 @@ def build():
             )
         )
     for i in range(30):
-        key = f"LIVE-{i+1:03}"
+        key = f"LIVE-{i + 1:03}"
         if i < 27:
             s = cases[i]
             site = s.sites[i % len(s.sites)]
@@ -264,7 +264,7 @@ def questions(history, live, fixes, sops, families):
             "What diagnostic steps should we try?",
         ][i % 3]
         add(
-            f"RESOLVE-{i+1:03}",
+            f"RESOLVE-{i + 1:03}",
             q,
             "HYBRID",
             r["incident_id"],
@@ -305,7 +305,7 @@ the academic Wi-Fi login page kept reopening after authentication""".splitlines(
     assert len(searches) == len(sops)
     for i, probe in enumerate(searches):
         add(
-            f"VECTOR-{i+1:03}",
+            f"VECTOR-{i + 1:03}",
             "Find past cases where " + probe + " and identify possible causes.",
             "VECTOR",
             acceptable_historical_ids=families[i],
@@ -340,7 +340,7 @@ the academic Wi-Fi login page kept reopening after authentication""".splitlines(
         ),
     ]
     for i, (q, value) in enumerate(tests):
-        add(f"SQL-{i+1:03}", q, "SQL", expected_answer=value)
+        add(f"SQL-{i + 1:03}", q, "SQL", expected_answer=value)
     add("CLARIFY-001", "How can we solve it?", "CLARIFY")
     add("NONE-001", "What can this assistant do?", "NONE")
     return qs, labels

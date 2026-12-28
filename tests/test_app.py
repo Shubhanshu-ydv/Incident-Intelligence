@@ -147,9 +147,10 @@ class Tests(unittest.TestCase):
         db = Mock()
         db.execute.return_value.fetchone.return_value = {"n": 2, "minutes": "16.50"}
         p = plan("Average resolution time for incidents similar to LIVE-005?")
-        with patch("app.assistant.rag.retrieve", return_value=(cases, [], current)), patch(
-            "app.assistant.rag.ask"
-        ) as llm:
+        with (
+            patch("app.assistant.rag.retrieve", return_value=(cases, [], current)),
+            patch("app.assistant.rag.ask") as llm,
+        ):
             result, refs, provider = answer(db, p)
         llm.assert_not_called()
         self.assertIsNone(provider)

@@ -71,7 +71,10 @@ def approved_observation(db, key):
     if (
         isinstance(row, dict)
         and row.get("is_synthetic")
-        and all(row.get(k) == ref[k] for k in ("title", "description", "affected_system", "symptoms"))
+        and all(
+            row.get(k) == ref[k]
+            for k in ("title", "description", "affected_system", "symptoms")
+        )
     ):
         return dict(service=ref["affected_system"], observations=ref["symptoms"])
     return None

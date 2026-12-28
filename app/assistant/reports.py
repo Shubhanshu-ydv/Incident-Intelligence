@@ -92,7 +92,7 @@ def sql_report(db, p, meta):
                 text += " Mean time uses resolved incidents only."
             return text, [], None
         row = rows[0]
-        text = f"{total:,} matching incident{'s' if total!=1 else ''}."
+        text = f"{total:,} matching incident{'s' if total != 1 else ''}."
         if "average" in p.operations:
             text += (
                 f" Average resolution time across {row['resolved']} resolved cases — {row['minutes']} minutes."
@@ -112,7 +112,7 @@ def sql_report(db, p, meta):
         scope = p.filters["status"].lower()
         text = f"Showing {len(rows)} {scope} incidents by severity, newest first within each level."
     else:
-        text = f"Showing {len(rows)} matching incident{'s' if len(rows)!=1 else ''}, newest first."
+        text = f"Showing {len(rows)} matching incident{'s' if len(rows) != 1 else ''}, newest first."
     table(
         meta,
         ["#", "Incident", "Severity", "Status", "Location", "Service", "Issue"],
@@ -267,7 +267,7 @@ def execute(db, p, meta):
     if meta.get("planning_mode") in ("primary", "backup"):
         meta["steps"].insert(
             0,
-            f"{meta['planner']} chose {meta['proposed']} · {meta.get('response_mode','direct')}",
+            f"{meta['planner']} chose {meta['proposed']} · {meta.get('response_mode', 'direct')}",
         )
         if meta.get("response_mode") == "synthesis" and not result[2]:
             meta["steps"].append(

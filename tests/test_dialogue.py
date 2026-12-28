@@ -268,13 +268,16 @@ class DialogueTests(unittest.TestCase):
                 {"finish_reason": "stop", "message": {"content": '{"action":"search"}'}}
             ]
         }
-        with patch.dict(
-            os.environ,
-            ENABLE_FREE_LLM="true",
-            LLM_FAILOVER_ENABLED="true",
-            GROQ_API_KEY="test",
-            GEMINI_API_KEY="test",
-        ), patch("app.llm.providers.post", side_effect=[bad, ok]):
+        with (
+            patch.dict(
+                os.environ,
+                ENABLE_FREE_LLM="true",
+                LLM_FAILOVER_ENABLED="true",
+                GROQ_API_KEY="test",
+                GEMINI_API_KEY="test",
+            ),
+            patch("app.llm.providers.post", side_effect=[bad, ok]),
+        ):
             self.assertEqual(ask(Mock(), "test", {}, routing=True)[1], "GEMINI")
 
 

@@ -237,7 +237,7 @@ def build():
                         "A local refresh did not restore the shared data",
                         "Check dependent services after each shared release",
                     ),
-                    f"OUT-{k+1:03}",
+                    f"OUT-{k + 1:03}",
                     when + timedelta(minutes=3 * n),
                 )
             )
@@ -284,7 +284,9 @@ def build():
         impact = (
             "Multiple service points"
             if episode
-            else "Several users" if broad else "One user"
+            else "Several users"
+            if broad
+            else "One user"
         ) + (" · deadline at risk" if deadline else " · routine service")
         role = rng.choices(["Student", "Faculty", "Technician"], [64, 14, 22])[0]
         text = rng.choice([a, b])

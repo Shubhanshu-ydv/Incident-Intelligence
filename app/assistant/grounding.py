@@ -91,7 +91,9 @@ def audit_sample(db, p, meta, result):
     confidence = (
         "conflicting"
         if len(distribution) > 1
-        else "limited" if support < 3 else "consistent"
+        else "limited"
+        if support < 3
+        else "consistent"
     )
     meta["support"] = dict(events=len(rows), agree=support, assessment=confidence)
     meta["steps"].append(

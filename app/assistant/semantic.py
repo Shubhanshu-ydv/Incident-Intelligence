@@ -8,7 +8,13 @@ from app.assistant.response_scope import Reply
 from app.llm import providers
 from app.llm.providers import ask
 from app.assistant.conversation import previous
-from app.assistant.intent_contract import validated_instruction, Instruction, filters, PROMPT, OPTIONS
+from app.assistant.intent_contract import (
+    validated_instruction,
+    Instruction,
+    filters,
+    PROMPT,
+    OPTIONS,
+)
 from app.assistant.assistant_context import context, recent_investigation
 
 

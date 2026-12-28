@@ -16,19 +16,35 @@ def questions():
                 ("Show me the top 3 most severe {s} incidents at {l}", "rank"),
                 ("Breakdown of {s} issues by severity in {l}", "group"),
             ]:
-                yield template.format(s=status, l=location), None, intent, {
-                    "location": location,
-                    "status": status if status == "active" else status.title(),
-                }
+                yield (
+                    template.format(s=status, l=location),
+                    None,
+                    intent,
+                    {
+                        "location": location,
+                        "status": status if status == "active" else status.title(),
+                    },
+                )
     for i in range(1, 16):
-        yield f"curently top {i} most sevre incidnts?", None, "rank", {
-            "status": "active"
-        }
-        yield f"Give me the {i} most urgent active tickets", None, "rank", {
-            "status": "active"
-        }
+        yield (
+            f"curently top {i} most sevre incidnts?",
+            None,
+            "rank",
+            {"status": "active"},
+        )
+        yield (
+            f"Give me the {i} most urgent active tickets",
+            None,
+            "rank",
+            {"status": "active"},
+        )
         yield f"Show LIVE-{i:03}", None, "lookup", {"incident_id": f"LIVE-{i:03}"}
-        yield f"How can we reslove LIVE-{i:03} with similar cases, failed attempts and averge resolution time?", None, "recommend", {}
+        yield (
+            f"How can we reslove LIVE-{i:03} with similar cases, failed attempts and averge resolution time?",
+            None,
+            "recommend",
+            {},
+        )
     for dim in ["department", "block", "service", "category"]:
         for text in [
             "Which {} has the most recurring issues?",

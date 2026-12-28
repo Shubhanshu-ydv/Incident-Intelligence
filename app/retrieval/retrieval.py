@@ -84,18 +84,25 @@ def compatible_observations(query, row):
     """A successful preview rules out records with an already broken preview."""
     if not re.search(
         r"\bpreviews? (?:is |looks? |was )?(?:correct|valid|fine|ok|works?|normal|good)\b",
-        query, re.I,
+        query,
+        re.I,
     ):
         return True
     symptoms = " ".join(row.get("symptoms") or ())
     return not re.search(
         r"(?:no assigned venue|missing|empty|blank) (?:on|in) (?:the )?preview"
-        r"|preview (?:is |was )?(?:empty|blank|missing|wrong)\b", symptoms, re.I
+        r"|preview (?:is |was )?(?:empty|blank|missing|wrong)\b",
+        symptoms,
+        re.I,
     )
 
 
 def filter_relevant(p, rows, query):
-    kept = [row for row in rows if compatible_observations(query, row) and relevant(row, query)]
+    kept = [
+        row
+        for row in rows
+        if compatible_observations(query, row) and relevant(row, query)
+    ]
     if not kept:
         p.evidence_gap = True
     return kept
@@ -323,7 +330,6 @@ def retrieve(db, p):
         selected = [row for row in selected if compatible_observations(query, row)]
     selected = distinct_events(selected)
     if not current and not p.matched:
-
         p.reranked = rerank(query, selected, TEXT_FLOOR)
         selected = filter_relevant(p, selected, query)
     matches = selected[:5]

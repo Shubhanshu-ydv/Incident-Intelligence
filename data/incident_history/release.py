@@ -45,14 +45,20 @@ def stage():
     with psycopg.connect(**check()) as db:
         db.execute("set local lock_timeout='8s'")
         db.execute("select pg_advisory_xact_lock(4012026)")
-        db.execute((ROOT.parents[1] / "migrations" / "009_history.sql").read_text(encoding="utf-8-sig"))
+        db.execute(
+            (ROOT.parents[1] / "migrations" / "009_history.sql").read_text(
+                encoding="utf-8-sig"
+            )
+        )
         prior = db.execute(
             "select digest from ii_history_release for update"
         ).fetchone()[0]
         if prior:
             require(prior == stamp(data), "Use a new edition ID")
             return
-        old = [i for i in read("data/campus_data/incidents") if i["status"] == "Resolved"]
+        old = [
+            i for i in read("data/campus_data/incidents") if i["status"] == "Resolved"
+        ]
         compare(db, "incidents", old)
         compare(db, "resolutions", read("data/campus_data/incident_resolutions"))
         ids = [r["incident_id"] for r in old]

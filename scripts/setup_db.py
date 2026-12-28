@@ -21,8 +21,14 @@ def main(action):
         if action == "apply":
             if count or users:
                 raise ValueError("nonempty")
-            c.execute((root / "migrations" / "001_schema.sql").read_text(encoding="utf-8-sig"))
-            c.execute((root / "migrations" / "002_department.sql").read_text(encoding="utf-8-sig"))
+            c.execute(
+                (root / "migrations" / "001_schema.sql").read_text(encoding="utf-8-sig")
+            )
+            c.execute(
+                (root / "migrations" / "002_department.sql").read_text(
+                    encoding="utf-8-sig"
+                )
+            )
         if action == "upgrade-grounding":
             apply_grounding(c)
         if action in ("apply", "seed"):
@@ -30,9 +36,15 @@ def main(action):
 
             seed(c)
         if action in ("apply", "upgrade-chat"):
-            c.execute((root / "migrations" / "005_chat.sql").read_text(encoding="utf-8-sig"))
+            c.execute(
+                (root / "migrations" / "005_chat.sql").read_text(encoding="utf-8-sig")
+            )
         if action in ("apply", "upgrade-chat", "upgrade-quota"):
-            c.execute((root / "migrations" / "006_groq_limits.sql").read_text(encoding="utf-8-sig"))
+            c.execute(
+                (root / "migrations" / "006_groq_limits.sql").read_text(
+                    encoding="utf-8-sig"
+                )
+            )
 
         if action == "stage-cases":
             from data.casebook import install
@@ -45,7 +57,11 @@ def main(action):
         if action in ("apply", "upgrade-intelligence"):
             import csv
 
-            c.execute((root / "migrations" / "007_intelligence.sql").read_text(encoding="utf8"))
+            c.execute(
+                (root / "migrations" / "007_intelligence.sql").read_text(
+                    encoding="utf8"
+                )
+            )
             with (root / "data" / "case_library.psv").open(encoding="utf8") as f:
                 rows = list(csv.DictReader(f, delimiter="|"))
             with c.cursor() as cur:

@@ -29,7 +29,11 @@ def stage():
         )
     with psycopg.connect(**check()) as db:
         lock(db)
-        db.execute((ROOT.parents[1] / "migrations" / "010_outcomes.sql").read_text(encoding="utf-8-sig"))
+        db.execute(
+            (ROOT.parents[1] / "migrations" / "010_outcomes.sql").read_text(
+                encoding="utf-8-sig"
+            )
+        )
         edition, prior = db.execute(
             "select edition,digest5 from ii_history_release for update"
         ).fetchone()

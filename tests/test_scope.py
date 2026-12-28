@@ -56,7 +56,7 @@ def fixtures():
             dict(
                 tickets[k],
                 **{a: b for a, b in resolutions[k].items() if a != "incident_id"},
-                score=0.9
+                score=0.9,
             )
             for k in ids
         ],
@@ -85,9 +85,10 @@ class ResponseTests(unittest.TestCase):
                     self.assertEqual(p.active, "LIVE-008")
                     self.assertEqual(p.intent, "recommend")
                     self.assertEqual(p.reply.parts, [key])
-                    with patch("app.assistant.rag.retrieve", return_value=fixtures()), patch(
-                        "app.assistant.briefing.safe_payload"
-                    ) as synth:
+                    with (
+                        patch("app.assistant.rag.retrieve", return_value=fixtures()),
+                        patch("app.assistant.briefing.safe_payload") as synth,
+                    ):
                         db = sample_db()
                         db.execute.return_value.fetchone.return_value = dict(
                             n=5, minutes="124.00"

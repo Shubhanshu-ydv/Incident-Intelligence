@@ -89,9 +89,7 @@ class CasebookTests(unittest.TestCase):
         # Same service information as the earlier 32-query offline comparison.
         scores = []
         for source in ["pilot-probes", "stress"]:
-            with Path("tests/fixtures/" + source + ".psv").open(
-                encoding="utf8"
-            ) as f:
+            with Path("tests/fixtures/" + source + ".psv").open(encoding="utf8") as f:
                 for row in csv.DictReader(f, delimiter="|"):
                     prior = {
                         "case_ctx": dict(

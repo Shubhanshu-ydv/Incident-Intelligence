@@ -30,7 +30,9 @@ def readiness(db):
     row["status"] = (
         "incomplete"
         if row["total"] != EXPECTED_HISTORY.get(row["edition"])
-        else "indexing" if row["missing"] else "ready"
+        else "indexing"
+        if row["missing"]
+        else "ready"
     )
     return row
 

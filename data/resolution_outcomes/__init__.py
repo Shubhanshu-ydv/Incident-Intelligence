@@ -98,12 +98,12 @@ def build():
         zip(data["incidents"], data["resolutions"], data["context"], strict=True)
     ):
         old = ticket["incident_id"]
-        key = f"HIST-{3401+i}"
+        key = f"HIST-{3401 + i}"
         path = paths[ticket["affected_system"]]
         events = groups[old]
         for row in [ticket, h, r, *events]:
             row["incident_id"] = key
-        r["resolution_id"] = f"RES5-{3401+i}"
+        r["resolution_id"] = f"RES5-{3401 + i}"
         if h["episode"] == old:
             h["episode"] = key
         else:

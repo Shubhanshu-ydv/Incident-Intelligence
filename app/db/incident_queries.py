@@ -107,7 +107,7 @@ def structured(db, p):
         + (
             ""
             if p.focus == "all" or p.population is not None
-            else f" limit {min(max(int(p.limit),1),50)}"
+            else f" limit {min(max(int(p.limit), 1), 50)}"
         ),
     }.get(p.intent, "")
     return db.execute(

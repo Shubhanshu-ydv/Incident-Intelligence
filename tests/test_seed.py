@@ -12,12 +12,14 @@ class SeedTests(TestCase):
     def test_all_seed_tables_are_loaded(self):
         db = Mock()
         tables = []
+
         def execute(query, args=None):
             if isinstance(query, str) and "information_schema.columns" in query:
-                name, = args
+                (name,) = args
                 tables.append(name)
                 return [(k,) for k in load(OUT, TABLES[name][0])[0]]
             return Mock(rowcount=1)
+
         db.execute.side_effect = execute
         with contextlib.redirect_stdout(io.StringIO()):
             seed(db)

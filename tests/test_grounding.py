@@ -111,11 +111,12 @@ class Boundaries(unittest.TestCase):
         )
 
     def test_expired_turn_budget_does_not_enable_local_planner(self):
-        with patch.dict(
-            os.environ, ENABLE_FREE_LLM="true", GROQ_API_KEY="mock"
-        ), model_budget(0), patch("app.llm.providers.post") as post, patch(
-            "app.assistant.planner.prepare_local"
-        ) as local:
+        with (
+            patch.dict(os.environ, ENABLE_FREE_LLM="true", GROQ_API_KEY="mock"),
+            model_budget(0),
+            patch("app.llm.providers.post") as post,
+            patch("app.assistant.planner.prepare_local") as local,
+        ):
             p, m = prepare("list tickets", db=Mock())
             self.assertEqual(p.route, "CLARIFY")
             self.assertEqual(m["planning_mode"], "unvalidated")

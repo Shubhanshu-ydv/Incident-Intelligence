@@ -4,7 +4,11 @@ from app.assistant.briefing import present
 from app.llm.providers import ask
 from app.assistant.query_plan import Plan as Plan
 from app.assistant.offline_intent import plan as plan
-from app.db.incident_queries import conditions as conditions, groups as groups, structured
+from app.db.incident_queries import (
+    conditions as conditions,
+    groups as groups,
+    structured,
+)
 from app.retrieval.retrieval import retrieve, distinct_events as distinct_events
 
 

@@ -7,7 +7,12 @@ from datetime import datetime, timedelta
 from app.assistant import intelligence as intel
 from app.api import server as api
 from tests.test_live import identity
-from app.assistant.briefing import select_claims, validate_brief, safe_payload, public_examples
+from app.assistant.briefing import (
+    select_claims,
+    validate_brief,
+    safe_payload,
+    public_examples,
+)
 
 
 class EvidenceTests(unittest.TestCase):
