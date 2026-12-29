@@ -29,6 +29,10 @@ def main(action):
                     encoding="utf-8-sig"
                 )
             )
+        if action in ("apply", "upgrade-visibility"):
+            c.execute(
+                (root / "migrations" / "012_visibility.sql").read_text(encoding="utf8")
+            )
         if action == "upgrade-grounding":
             apply_grounding(c)
         if action in ("apply", "seed"):
