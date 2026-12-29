@@ -49,6 +49,23 @@ async def lifespan(app):
 
 
 app = FastAPI(title="IncidentAtlas · CU campus simulation", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def guard(request, call_next):
+    try:
+        if int(request.headers.get("content-length", 0)) > 48000:
+            response = JSONResponse({"detail": "Payload too large"}, 413)
+        else:
+            response = await call_next(request)
+    except Exception as e:
+        logging.warning("Request failed: %s", type(e).__name__)
+        response = JSONResponse({"detail": "Service unavailable"}, 503)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# Register last so the guard’s early error responses also receive CORS headers.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv(
@@ -57,19 +74,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
-
-
-@app.middleware("http")
-async def guard(request, call_next):
-    try:
-        if int(request.headers.get("content-length", 0)) > 48000:
-            return JSONResponse({"detail": "Payload too large"}, 413)
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-    except Exception as e:
-        logging.warning("Request failed: %s", type(e).__name__)
-        return JSONResponse({"detail": "Service unavailable"}, 503)
 
 
 @app.exception_handler(RequestValidationError)
@@ -158,7 +162,8 @@ def auth(request: Request, authorization: str = Header("")):
             chat_slots.release()
 
 
-Ctx = Annotated[tuple, Depends(auth)]
+# Exit the database transaction before FastAPI can send a successful response.
+Ctx = Annotated[tuple, Depends(auth, scope="function")]
 
 
 def one(db, sql, *params):
