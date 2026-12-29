@@ -14,6 +14,7 @@
 <p align="center">
   <a href="#an-investigation-in-three-questions">Example investigation</a> ·
   <a href="#retrieval-results">Results</a> ·
+  <a href="docs/assistant-evaluation.md">Assistant evaluation</a> ·
   <a href="docs/gallery.md">Screenshots</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#local-setup">Local setup</a> ·
@@ -22,7 +23,7 @@
 
 ![IncidentAtlas campus overview showing the active queue, priority counts and assistant](docs/screenshots/overview.png)
 
-[Explore all 15 screenshots](docs/gallery.md) · [Read the evaluation methodology](docs/evaluation.md)
+[Explore all 17 screenshots](docs/gallery.md) · [Read the evaluation methodology](docs/evaluation.md)
 
 ## Why build this?
 
@@ -64,6 +65,18 @@ The comparison uses MiniLM and a common set of raw inputs. Recall counts all eve
 
 The development suite passed **40/40 grounding checks**, **12/12 additional challenges** and **510/510 scripted turns**. The queries and incident histories are synthetic. [Compare all three encoders, both rerankers and language-specific results](docs/evaluation.md).
 <!-- metrics-end -->
+
+## Assistant results
+
+The latest connected replay passed **27 of 30 questions**, including all four follow-ups. The three misses involved a rejected status lookup, a date filter and a location question answered with a timestamp. These figures describe a small synthetic replay.
+
+| Test | First run | After fixes |
+| --- | ---: | ---: |
+| 200 core questions, offline | 151/200 | 200/200 |
+| 30 additional questions, offline | 22/30 | 30/30 |
+| 30 additional questions, providers enabled | 22/30 | 27/30 |
+
+The **original provider-enabled 200-turn run scored 142/200**. The assistant used local fallback on 104 turns, so that figure mixes online and offline planning. The two sets were reused during development. [Read the methodology, individual misses and provider breakdown](docs/assistant-evaluation.md).
 
 ## Key features
 
@@ -210,7 +223,7 @@ python -m app.db.worker
 python -m app.db.database_health
 ```
 
-The installer applies the schema, builds the casebook and activates CU-5.0. For an existing CU-5.0 installation, `python -m scripts.setup_db upgrade-visibility` applies only the [visibility policy update](migrations/012_visibility.sql) without reseeding. The worker drains pending embedding jobs. Expect the first run to take longer than a normal startup. The audit should report `"status": "ready"` and `"passed": true`. Installation spans multiple transactions. Inspect a failed stage before retrying.
+The installer applies the schema, builds the casebook and activates CU-5.0. For an existing CU-5.0 installation, `python -m scripts.setup_db upgrade-visibility` applies only the [visibility policy update](migrations/012_visibility.sql) without reseeding. Run `python -m scripts.setup_db upgrade-functions` to [restrict internal database helpers](migrations/013_function_access.sql) on existing installations. Both updates are included on a fresh install. The worker drains pending embedding jobs. Expect the first run to take longer than a normal startup. The audit should report `"status": "ready"` and `"passed": true`. Installation spans multiple transactions. Inspect a failed stage before retrying.
 
 ### 4. Run the workspace
 
@@ -257,7 +270,7 @@ The API runs a background embedding worker. [Health](http://127.0.0.1:8001/healt
 
 ## Testing
 
-[GitHub Actions](.github/workflows/ci.yml) builds the web client, checks Python formatting and lint rules, scans tracked files, audits dependencies and runs tests with cloud model calls disabled. The workflow also installs CU-5.0 in a disposable PostgreSQL 16 service with pgvector, runs all database tests including the permission and lifecycle checks, and fails on skipped tests. A Chrome smoke test exercises the built UI with simulated HTTP responses. Live Supabase authentication and cloud model calls remain separate checks.
+[GitHub Actions](.github/workflows/ci.yml) builds the web client, checks Python formatting and lint rules, scans tracked files, audits dependencies and runs tests with cloud model calls disabled. The workflow also installs CU-5.0 in a disposable PostgreSQL 16 service with pgvector, runs all database tests including the permission and lifecycle checks, and fails on skipped tests. CI replays 200 assistant turns with reference checks. Two Chrome workflows cover simulated HTTP failures and a three-role journey against the real local API and database. Only the identity provider is simulated in the second workflow. Live Supabase authentication and cloud model calls remain separate checks.
 
 Run the checks against a dedicated synthetic installation after setup. The default test run expects the root environment file and generated assets. Keep `ENABLE_FREE_LLM=false` and `CAMPUS_TEST_PROVIDERS` unset for repeatable local checks.
 
@@ -265,6 +278,8 @@ Run the checks against a dedicated synthetic installation after setup. The defau
 | --- | --- |
 | `npm --prefix web run build` | TypeScript checks and production bundle |
 | `cd web && node workspace-smoke.mjs` | Run after the build with local Chrome. Covers pagination, save failure, retry, refresh, investigation and follow-up. |
+| `python -m tests.browser_journey` | After the isolated setup and default web build, exercise reporting, historical guidance, assignment, resolution, verification and analytics at desktop and mobile widths |
+| `python -m evaluation.turns` then `python -m evaluation.score_turns --strict offline` | Replay and grade the offline conversation regression set on the isolated database |
 | `python -m unittest discover -s tests` | Planning, response scope, retrieval, privacy and frontend bundle checks |
 | `python -m tests.test_live` | Live database permissions and incident operations in a rolled-back transaction |
 | `python -m app.db.database_health` | Edition, indexed documents, outcome consistency and stale vectors |

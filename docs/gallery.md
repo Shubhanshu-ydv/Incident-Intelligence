@@ -8,6 +8,16 @@
 
 ![A focused answer with linked historical evidence](screenshots/answer.png)
 
+### A newly reported ticket
+
+A private fee complaint had no verified private precedent. The assistant labelled the simulated guidance and used the five matching cases to answer a timing follow-up.
+
+![Timing answer on the desktop with the synthetic evidence label](screenshots/guidance.png)
+
+<p align="center">
+  <img src="screenshots/guidance-mobile.png" width="340" alt="The same investigation after switching to a narrow screen">
+</p>
+
 ## Sign-in, overview and account settings
 
 ![Sign-in with the interactive Atlas-01 companion](screenshots/sign-in.png)
@@ -44,4 +54,4 @@
   <img src="screenshots/mobile-assistant.png" width="38%" alt="Mobile assistant showing evidence for LIVE-008">
 </p>
 
-Screenshots use the running application with a temporary account. The account label is anonymized.
+Screenshots use temporary accounts or isolated test identities. The campus records are fictional.

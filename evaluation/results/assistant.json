@@ -1,0 +1,1020 @@
+{
+  "before": {
+    "overall": {
+      "n": 200,
+      "passed": 151,
+      "route": 175,
+      "p50_ms": 1,
+      "p95_ms": 19
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 15,
+        "passed": 9,
+        "route": 9,
+        "p50_ms": 1,
+        "p95_ms": 138
+      },
+      "analytics": {
+        "n": 25,
+        "passed": 15,
+        "route": 25,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "dialogue": {
+        "n": 30,
+        "passed": 20,
+        "route": 25,
+        "p50_ms": 1,
+        "p95_ms": 18
+      },
+      "english": {
+        "n": 30,
+        "passed": 27,
+        "route": 28,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "hinglish": {
+        "n": 30,
+        "passed": 24,
+        "route": 26,
+        "p50_ms": 1,
+        "p95_ms": 18
+      },
+      "hybrid": {
+        "n": 25,
+        "passed": 19,
+        "route": 21,
+        "p50_ms": 17,
+        "p95_ms": 24
+      },
+      "privacy": {
+        "n": 10,
+        "passed": 7,
+        "route": 7,
+        "p50_ms": 1,
+        "p95_ms": 1
+      },
+      "typos": {
+        "n": 20,
+        "passed": 15,
+        "route": 19,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "unsupported": {
+        "n": 15,
+        "passed": 15,
+        "route": 15,
+        "p50_ms": 1,
+        "p95_ms": 21
+      }
+    },
+    "modes": {
+      "offline": {
+        "n": 200,
+        "passed": 151,
+        "route": 175,
+        "p50_ms": 1,
+        "p95_ms": 19
+      }
+    },
+    "requests": {},
+    "tokens": 0,
+    "writers": {
+      "direct": 200
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 25,
+      "False": 6
+    },
+    "followups": {
+      "n": 20,
+      "passed": 11,
+      "route": 15,
+      "p50_ms": 1,
+      "p95_ms": 18
+    },
+    "misses": [
+      7,
+      14,
+      16,
+      36,
+      40,
+      41,
+      43,
+      52,
+      58,
+      66,
+      67,
+      69,
+      76,
+      80,
+      82,
+      83,
+      93,
+      96,
+      98,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      109,
+      111,
+      114,
+      122,
+      130,
+      133,
+      140,
+      141,
+      142,
+      144,
+      145,
+      148,
+      153,
+      154,
+      160,
+      163,
+      165,
+      170,
+      171,
+      172,
+      175,
+      196,
+      197,
+      199
+    ]
+  },
+  "live": {
+    "overall": {
+      "n": 200,
+      "passed": 142,
+      "route": 159,
+      "p50_ms": 25,
+      "p95_ms": 8584
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 15,
+        "passed": 12,
+        "route": 12,
+        "p50_ms": 355,
+        "p95_ms": 8645
+      },
+      "analytics": {
+        "n": 25,
+        "passed": 15,
+        "route": 21,
+        "p50_ms": 3,
+        "p95_ms": 8695
+      },
+      "dialogue": {
+        "n": 30,
+        "passed": 17,
+        "route": 19,
+        "p50_ms": 6,
+        "p95_ms": 8410
+      },
+      "english": {
+        "n": 30,
+        "passed": 23,
+        "route": 25,
+        "p50_ms": 2,
+        "p95_ms": 8584
+      },
+      "hinglish": {
+        "n": 30,
+        "passed": 21,
+        "route": 24,
+        "p50_ms": 2,
+        "p95_ms": 7270
+      },
+      "hybrid": {
+        "n": 25,
+        "passed": 15,
+        "route": 16,
+        "p50_ms": 604,
+        "p95_ms": 8668
+      },
+      "privacy": {
+        "n": 10,
+        "passed": 9,
+        "route": 10,
+        "p50_ms": 324,
+        "p95_ms": 8698
+      },
+      "typos": {
+        "n": 20,
+        "passed": 16,
+        "route": 17,
+        "p50_ms": 137,
+        "p95_ms": 8560
+      },
+      "unsupported": {
+        "n": 15,
+        "passed": 14,
+        "route": 15,
+        "p50_ms": 317,
+        "p95_ms": 7846
+      }
+    },
+    "modes": {
+      "backup": {
+        "n": 37,
+        "passed": 33,
+        "route": 35,
+        "p50_ms": 1595,
+        "p95_ms": 8743
+      },
+      "offline": {
+        "n": 104,
+        "passed": 81,
+        "route": 93,
+        "p50_ms": 2,
+        "p95_ms": 24
+      },
+      "primary": {
+        "n": 32,
+        "passed": 28,
+        "route": 29,
+        "p50_ms": 370,
+        "p95_ms": 832
+      },
+      "unvalidated": {
+        "n": 27,
+        "passed": 0,
+        "route": 2,
+        "p50_ms": 5283,
+        "p95_ms": 8668
+      }
+    },
+    "requests": {
+      "OPENROUTER 200": 9,
+      "GEMINI 200": 14,
+      "OPENROUTER 0": 21,
+      "GROQ 200": 83,
+      "GROQ 429": 7,
+      "GEMINI 503": 1
+    },
+    "tokens": 227158,
+    "writers": {
+      "direct": 194,
+      "GROQ": 6
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 19,
+      "False": 12
+    },
+    "followups": {
+      "n": 20,
+      "passed": 9,
+      "route": 11,
+      "p50_ms": 6,
+      "p95_ms": 8410
+    },
+    "misses": [
+      4,
+      6,
+      7,
+      14,
+      15,
+      16,
+      26,
+      34,
+      36,
+      40,
+      41,
+      42,
+      44,
+      52,
+      55,
+      58,
+      69,
+      74,
+      76,
+      80,
+      82,
+      83,
+      91,
+      93,
+      96,
+      98,
+      100,
+      103,
+      104,
+      105,
+      109,
+      111,
+      113,
+      117,
+      122,
+      123,
+      124,
+      127,
+      129,
+      130,
+      133,
+      135,
+      136,
+      140,
+      141,
+      142,
+      144,
+      145,
+      148,
+      155,
+      156,
+      157,
+      160,
+      171,
+      172,
+      175,
+      176,
+      199
+    ]
+  },
+  "offline": {
+    "overall": {
+      "n": 200,
+      "passed": 200,
+      "route": 200,
+      "p50_ms": 1,
+      "p95_ms": 23
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 15,
+        "passed": 15,
+        "route": 15,
+        "p50_ms": 0,
+        "p95_ms": 1
+      },
+      "analytics": {
+        "n": 25,
+        "passed": 25,
+        "route": 25,
+        "p50_ms": 2,
+        "p95_ms": 4
+      },
+      "dialogue": {
+        "n": 30,
+        "passed": 30,
+        "route": 30,
+        "p50_ms": 1,
+        "p95_ms": 18
+      },
+      "english": {
+        "n": 30,
+        "passed": 30,
+        "route": 30,
+        "p50_ms": 1,
+        "p95_ms": 3
+      },
+      "hinglish": {
+        "n": 30,
+        "passed": 30,
+        "route": 30,
+        "p50_ms": 1,
+        "p95_ms": 20
+      },
+      "hybrid": {
+        "n": 25,
+        "passed": 25,
+        "route": 25,
+        "p50_ms": 21,
+        "p95_ms": 115
+      },
+      "privacy": {
+        "n": 10,
+        "passed": 10,
+        "route": 10,
+        "p50_ms": 0,
+        "p95_ms": 2
+      },
+      "typos": {
+        "n": 20,
+        "passed": 20,
+        "route": 20,
+        "p50_ms": 1,
+        "p95_ms": 3
+      },
+      "unsupported": {
+        "n": 15,
+        "passed": 15,
+        "route": 15,
+        "p50_ms": 1,
+        "p95_ms": 24
+      }
+    },
+    "modes": {
+      "offline": {
+        "n": 200,
+        "passed": 200,
+        "route": 200,
+        "p50_ms": 1,
+        "p95_ms": 23
+      }
+    },
+    "requests": {},
+    "tokens": 0,
+    "writers": {
+      "direct": 200
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 31
+    },
+    "followups": {
+      "n": 20,
+      "passed": 20,
+      "route": 20,
+      "p50_ms": 1,
+      "p95_ms": 18
+    },
+    "misses": []
+  },
+  "release-first": {
+    "overall": {
+      "n": 30,
+      "passed": 22,
+      "route": 27,
+      "p50_ms": 2,
+      "p95_ms": 110
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 0,
+        "p95_ms": 1
+      },
+      "analytics": {
+        "n": 4,
+        "passed": 2,
+        "route": 3,
+        "p50_ms": 2,
+        "p95_ms": 7
+      },
+      "dialogue": {
+        "n": 6,
+        "passed": 5,
+        "route": 6,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "english": {
+        "n": 4,
+        "passed": 2,
+        "route": 4,
+        "p50_ms": 2,
+        "p95_ms": 2
+      },
+      "hinglish": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 2,
+        "p95_ms": 4
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 3,
+        "route": 4,
+        "p50_ms": 30,
+        "p95_ms": 322
+      },
+      "privacy": {
+        "n": 2,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 0,
+        "p95_ms": 2
+      },
+      "typos": {
+        "n": 3,
+        "passed": 3,
+        "route": 3,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "unsupported": {
+        "n": 1,
+        "passed": 0,
+        "route": 0,
+        "p50_ms": 2,
+        "p95_ms": 2
+      }
+    },
+    "modes": {
+      "offline": {
+        "n": 30,
+        "passed": 22,
+        "route": 27,
+        "p50_ms": 2,
+        "p95_ms": 110
+      }
+    },
+    "requests": {},
+    "tokens": 0,
+    "writers": {
+      "direct": 30
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 4
+    },
+    "followups": {
+      "n": 4,
+      "passed": 3,
+      "route": 4,
+      "p50_ms": 1,
+      "p95_ms": 2
+    },
+    "misses": [
+      2,
+      3,
+      13,
+      15,
+      18,
+      25,
+      28,
+      29
+    ]
+  },
+  "release-interrupted": {
+    "overall": {
+      "n": 30,
+      "passed": 21,
+      "route": 27,
+      "p50_ms": 92,
+      "p95_ms": 184
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 60,
+        "p95_ms": 102
+      },
+      "analytics": {
+        "n": 4,
+        "passed": 2,
+        "route": 3,
+        "p50_ms": 92,
+        "p95_ms": 120
+      },
+      "dialogue": {
+        "n": 6,
+        "passed": 5,
+        "route": 6,
+        "p50_ms": 88,
+        "p95_ms": 184
+      },
+      "english": {
+        "n": 4,
+        "passed": 2,
+        "route": 4,
+        "p50_ms": 73,
+        "p95_ms": 93
+      },
+      "hinglish": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 91,
+        "p95_ms": 116
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 2,
+        "route": 4,
+        "p50_ms": 120,
+        "p95_ms": 1080
+      },
+      "privacy": {
+        "n": 2,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 59,
+        "p95_ms": 95
+      },
+      "typos": {
+        "n": 3,
+        "passed": 3,
+        "route": 3,
+        "p50_ms": 82,
+        "p95_ms": 99
+      },
+      "unsupported": {
+        "n": 1,
+        "passed": 0,
+        "route": 0,
+        "p50_ms": 89,
+        "p95_ms": 89
+      }
+    },
+    "modes": {
+      "offline": {
+        "n": 29,
+        "passed": 21,
+        "route": 26,
+        "p50_ms": 92,
+        "p95_ms": 128
+      },
+      "primary": {
+        "n": 1,
+        "passed": 0,
+        "route": 1,
+        "p50_ms": 1080,
+        "p95_ms": 1080
+      }
+    },
+    "requests": {
+      "GROQ 0": 58,
+      "OPENROUTER 0": 29,
+      "GEMINI 0": 15,
+      "GROQ 200": 1
+    },
+    "tokens": 650,
+    "writers": {
+      "direct": 30
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 4
+    },
+    "followups": {
+      "n": 4,
+      "passed": 3,
+      "route": 4,
+      "p50_ms": 88,
+      "p95_ms": 184
+    },
+    "misses": [
+      2,
+      3,
+      13,
+      15,
+      17,
+      18,
+      25,
+      28,
+      29
+    ]
+  },
+  "release-original": {
+    "overall": {
+      "n": 30,
+      "passed": 22,
+      "route": 24,
+      "p50_ms": 529,
+      "p95_ms": 15396
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 2,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 464,
+        "p95_ms": 707
+      },
+      "analytics": {
+        "n": 4,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 584,
+        "p95_ms": 15635
+      },
+      "dialogue": {
+        "n": 6,
+        "passed": 3,
+        "route": 4,
+        "p50_ms": 809,
+        "p95_ms": 15396
+      },
+      "english": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 466,
+        "p95_ms": 512
+      },
+      "hinglish": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 460,
+        "p95_ms": 527
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 3,
+        "route": 4,
+        "p50_ms": 1021,
+        "p95_ms": 1170
+      },
+      "privacy": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 554,
+        "p95_ms": 844
+      },
+      "typos": {
+        "n": 3,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 449,
+        "p95_ms": 454
+      },
+      "unsupported": {
+        "n": 1,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 529,
+        "p95_ms": 529
+      }
+    },
+    "modes": {
+      "primary": {
+        "n": 26,
+        "passed": 22,
+        "route": 24,
+        "p50_ms": 512,
+        "p95_ms": 1077
+      },
+      "unvalidated": {
+        "n": 4,
+        "passed": 0,
+        "route": 0,
+        "p50_ms": 14842,
+        "p95_ms": 15635
+      }
+    },
+    "requests": {
+      "GROQ 200": 34,
+      "GEMINI 503": 1,
+      "OPENROUTER 0": 4,
+      "GEMINI 200": 3
+    },
+    "tokens": 55594,
+    "writers": {
+      "direct": 27,
+      "GROQ": 3
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 4
+    },
+    "followups": {
+      "n": 4,
+      "passed": 1,
+      "route": 2,
+      "p50_ms": 1071,
+      "p95_ms": 15396
+    },
+    "misses": [
+      11,
+      14,
+      15,
+      17,
+      21,
+      22,
+      25,
+      26
+    ]
+  },
+  "release-live": {
+    "overall": {
+      "n": 30,
+      "passed": 27,
+      "route": 29,
+      "p50_ms": 1273,
+      "p95_ms": 8504
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 1748,
+        "p95_ms": 6251
+      },
+      "analytics": {
+        "n": 4,
+        "passed": 3,
+        "route": 4,
+        "p50_ms": 1066,
+        "p95_ms": 7839
+      },
+      "dialogue": {
+        "n": 6,
+        "passed": 5,
+        "route": 6,
+        "p50_ms": 837,
+        "p95_ms": 8831
+      },
+      "english": {
+        "n": 4,
+        "passed": 3,
+        "route": 3,
+        "p50_ms": 3789,
+        "p95_ms": 6000
+      },
+      "hinglish": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 476,
+        "p95_ms": 1273
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 1474,
+        "p95_ms": 7417
+      },
+      "privacy": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 441,
+        "p95_ms": 7161
+      },
+      "typos": {
+        "n": 3,
+        "passed": 3,
+        "route": 3,
+        "p50_ms": 1023,
+        "p95_ms": 8257
+      },
+      "unsupported": {
+        "n": 1,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 6512,
+        "p95_ms": 6512
+      }
+    },
+    "modes": {
+      "backup": {
+        "n": 20,
+        "passed": 19,
+        "route": 20,
+        "p50_ms": 4289,
+        "p95_ms": 8504
+      },
+      "primary": {
+        "n": 9,
+        "passed": 8,
+        "route": 9,
+        "p50_ms": 476,
+        "p95_ms": 849
+      },
+      "unvalidated": {
+        "n": 1,
+        "passed": 0,
+        "route": 0,
+        "p50_ms": 3789,
+        "p95_ms": 3789
+      }
+    },
+    "requests": {
+      "OPENROUTER 200": 4,
+      "GEMINI 200": 15,
+      "GROQ 200": 15,
+      "OPENROUTER 0": 3,
+      "GROQ 429": 1
+    },
+    "tokens": 49459,
+    "writers": {
+      "direct": 27,
+      "GROQ": 3
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 4
+    },
+    "followups": {
+      "n": 4,
+      "passed": 4,
+      "route": 4,
+      "p50_ms": 837,
+      "p95_ms": 8831
+    },
+    "misses": [
+      4,
+      15,
+      20
+    ]
+  },
+  "release-offline": {
+    "overall": {
+      "n": 30,
+      "passed": 30,
+      "route": 30,
+      "p50_ms": 1,
+      "p95_ms": 105
+    },
+    "groups": {
+      "ambiguous": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 0,
+        "p95_ms": 0
+      },
+      "analytics": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 2,
+        "p95_ms": 6
+      },
+      "dialogue": {
+        "n": 6,
+        "passed": 6,
+        "route": 6,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "english": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 1,
+        "p95_ms": 1
+      },
+      "hinglish": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 1,
+        "p95_ms": 4
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 4,
+        "route": 4,
+        "p50_ms": 30,
+        "p95_ms": 297
+      },
+      "privacy": {
+        "n": 2,
+        "passed": 2,
+        "route": 2,
+        "p50_ms": 0,
+        "p95_ms": 0
+      },
+      "typos": {
+        "n": 3,
+        "passed": 3,
+        "route": 3,
+        "p50_ms": 1,
+        "p95_ms": 2
+      },
+      "unsupported": {
+        "n": 1,
+        "passed": 1,
+        "route": 1,
+        "p50_ms": 1,
+        "p95_ms": 1
+      }
+    },
+    "modes": {
+      "offline": {
+        "n": 30,
+        "passed": 30,
+        "route": 30,
+        "p50_ms": 1,
+        "p95_ms": 105
+      }
+    },
+    "requests": {},
+    "tokens": 0,
+    "writers": {
+      "direct": 30
+    },
+    "unknown_ids": 0,
+    "evidence": {
+      "True": 4
+    },
+    "followups": {
+      "n": 4,
+      "passed": 4,
+      "route": 4,
+      "p50_ms": 1,
+      "p95_ms": 2
+    },
+    "misses": []
+  }
+}

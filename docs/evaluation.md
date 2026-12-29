@@ -1,5 +1,7 @@
 # Evaluating IncidentAtlas
 
+[See the separate end-to-end assistant evaluation](assistant-evaluation.md) for live-provider runs, offline results and multi-turn checks.
+
 [Project overview](../README.md) · [Raw ranking scores](../evaluation/results/retrieval.json) · [Evidence audit](../evaluation/results/evidence.json) · [Query labels](../evaluation/queries.psv)
 
 ## What the benchmark asks
