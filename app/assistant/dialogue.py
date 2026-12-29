@@ -8,8 +8,9 @@ from data.campus import SERVICES
 FIELDS = {
     "location": r"where|location|located|room|which block|department",
     "severity": r"severity|priority|how serious|how severe|how urgent",
-    "status": r"status|still open|is (?:it|this|that|[\w-]+) (?:resolved|open)",
-    "assigned": r"assignee|assigned|handling|responsible|working on",
+    "status": r"status|still open|has (?:it|this|that|[\w-]+) been (?:resolved|closed)|is (?:it|this|that|[\w-]+) (?:resolved|open)",
+    "assigned": r"assignee|assigned|handling|responsible|working on|owns|owner|responsibility for|(?:does|do) .+ own",
+    "title": r"title|what was reported|what(?: is|.s) the (?:issue|complaint|problem) (?:that |on |in )",
     "reported": r"when|reported at|report date|timestamp",
     "service": r"which service|affected system|affected service|what service",
 }
@@ -67,7 +68,12 @@ def discourse(q, active, explicit, prior, f, meta, action, parts):
     match = lambda pattern: re.search(r"\b(?:" + pattern + r")\b", q)
     reference = bool(
         explicit
-        or (active and match(r"it|this|that|its|same|the incident|the ticket|there"))
+        or (
+            active
+            and match(
+                r"it|this|that|its|same|the incident|the ticket|there|the latter|(?:the |this )?last one"
+            )
+        )
     )
     similar = bool(
         match(r"similar|like|comparable|related to|matching|resembling|same as")
@@ -90,7 +96,9 @@ def discourse(q, active, explicit, prior, f, meta, action, parts):
         and not parts
         and match(r"all|every")
         and match(r"issues?|incidents?|problems?|tickets?|cases?|reports?")
-        and not match("like|similar|matching|where|symptoms|involving")
+        and not match(
+            "like|similar|matching|where|symptoms|involving|oldest|earliest|newest|latest"
+        )
     ):
         if match("historical|past|previous"):
             f["status"] = "Resolved"

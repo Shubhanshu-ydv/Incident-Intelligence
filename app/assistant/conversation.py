@@ -81,7 +81,13 @@ def chronological(q, filters, population=None):
         int(size[1] or size[2])
         if size
         else (
-            15 if re.search(r"\b(incidents|reports|tickets|cases|issues)\b", q) else 1
+            1
+            if re.search(
+                r"\b(?:which|the|what) (?:case|report|ticket|incident|issue)\b", q
+            )
+            else 15
+            if re.search(r"\b(incidents|reports|tickets|cases|issues)\b", q)
+            else 1
         )
     )
     if not 1 <= limit <= 50:
@@ -150,6 +156,13 @@ def scoped(q, active, history):
             )
     if ids:
         return None
+    if state.population and "instead of" in q:
+        # Treat the old value as a reference, not a second filter to compare.
+        q = re.sub(
+            r"\binstead of (?:block )?(?:[a-e]{1,2}\d{1,2}|\d[a-z]|high|medium|low|critical|open|investigating|resolved)\b",
+            "",
+            q,
+        )
     locations = list(
         dict.fromkeys(re.findall(r"\b(?:[a-e]{1,2}\d{1,2}|\d[a-z])\b", q.upper(), re.I))
     )
@@ -163,7 +176,7 @@ def scoped(q, active, history):
     else:
         base = q
     subset = match(
-        r"these|those|them|they|their|of the above|that list|that group|same set|still open|same (?:ones|tickets)|out of those"
+        r"these|those|them|they|their|of the above|that list|that (?:group|set)|same (?:set|block|number|count|total)|still open|same (?:ones|tickets)|out of those"
     )
     continuation = (
         state.population
@@ -175,13 +188,28 @@ def scoped(q, active, history):
     )
     if not (continuation or compare or percentage):
         return None
-    if continuation and not subset and not compare and not percentage:
+    parent_count = continuation and history[0].get("intent") == "count"
+    if (
+        continuation
+        and not subset
+        and not compare
+        and not percentage
+        and not parent_count
+    ):
         return None
     if match("second|third|first|most severe|highest priority|top"):
         return None
     facts = plan(base, None, extract=True)
     if facts.route == "CLARIFY":
         return ask(facts.clarification)
+    if (
+        parent_count
+        and not subset
+        and not compare
+        and not percentage
+        and not facts.filters
+    ):
+        return None
     f = state.filters.copy() if continuation else {}
     if compare or facts.filters.get("location"):
         for k in ("location", "room", "department", "locations"):
@@ -236,7 +264,9 @@ def scoped(q, active, history):
     elif avg:
         intent = "average"
         ops = ["average"]
-    elif match("how many|count|total|number"):
+    elif match("how many|count|total|number") or (
+        parent_count and facts.filters and not match("show|list|which|give")
+    ):
         intent = "count"
         ops = ["count"]
     elif match("which|list|show|give") and subset:

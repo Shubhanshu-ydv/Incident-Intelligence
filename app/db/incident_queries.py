@@ -60,6 +60,10 @@ def conditions(f, population=None):
         if k == "department":
             terms.append("lower(i.department)=%s")
             args.append(v)
+        if k == "verified":
+            terms.append(
+                "exists(select from resolutions r where r.incident_id=i.incident_id and r.verified and i.status='Resolved')"
+            )
         if k == "failed":
             terms.append(
                 "exists(select from resolutions r where r.incident_id=i.incident_id and r.verified and i.status='Resolved' and cardinality(failed_attempts)>0)"

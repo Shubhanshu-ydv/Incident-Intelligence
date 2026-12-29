@@ -1,6 +1,7 @@
 """Validate a model-selected tool and bind its arguments to authorized server operations."""
 
 import re
+from pydantic import ValidationError
 from data.casebook import TRIAGE, EDITION, BASE
 from data.casebook.support import supports_candidate
 from app.assistant.query_plan import Plan
@@ -13,6 +14,7 @@ from app.assistant.intent_contract import (
     Instruction,
     filters,
     PROMPT,
+    TICKET_PROMPT,
     OPTIONS,
 )
 from app.assistant.assistant_context import context, recent_investigation
@@ -354,6 +356,7 @@ def compile_plan(d, active, ids, history, codes=()):
             "from",
             "to",
             "failed",
+            "verified",
             "status",
             "affected_system",
         }:
@@ -411,7 +414,15 @@ def prepare_online(question, active, history, db):
     selected = payload.get("selected_branch")
     pending = payload.get("pending_options", {})
     prompt = PROMPT
-    if selected:
+    if len(ids) == 1 and not codes:
+        # A record reference limits available tools, but never selects an intent.
+        prompt = TICKET_PROMPT
+        payload = {
+            k: v
+            for k, v in payload.items()
+            if k not in ("diagnostic_options", "services")
+        }
+    elif selected:
         # A menu click has a narrow contract. The provider still validates the
         # choice and must return a matching plan before any example is retrieved.
         prompt = """Check the user's explicit selection against the provided diagnostic menu.
@@ -480,6 +491,28 @@ Compare the actual distinguishing observation against example_observations. A sh
             return plan, meta
         except ScopeReview as problem:
             repair.update(provider=attempts[-1]["provider"], reason=str(problem))
+            return None
+        except ValidationError as problem:
+            # Allow one fresh decision for malformed enum arrays. Do not echo
+            # arbitrary model text, authorize extra keys or repair a refusal.
+            issues = problem.errors(include_input=False, include_url=False)
+            optional = {"fields", "parts", "mode", "target", "style", "action"}
+            if issues and all(
+                e["loc"]
+                and e["loc"][0] in optional
+                and e["type"] in ("literal_error", "missing", "list_type")
+                for e in issues
+            ):
+                keys = ", ".join(sorted({str(e["loc"][0]) for e in issues}))
+                repair.update(
+                    provider=attempts[-1]["provider"] if attempts else None,
+                    reason=f"Recheck the schema for {keys}. Supply action and mode. Use only listed enum values and arrays for fields or parts. Omit all unused keys.",
+                )
+            elif pending and attempts:
+                repair.update(
+                    provider=attempts[-1]["provider"],
+                    reason="Use diagnose with the matching offered branch. Do not repeat the question.",
+                )
             return None
         except (ValueError, StopIteration, KeyError, IndexError, TypeError):
             if pending:

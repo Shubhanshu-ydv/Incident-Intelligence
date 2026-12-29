@@ -106,6 +106,17 @@ def plan(q, active=None, *, extract=False):
             and "affected_system" not in f
         ):
             f["scholarship"] = "yes"
+    if re.search(r"\bverified\b", s) and re.search(
+        r"\b(?:count|how many|average|mean|mttr|total)\b", s
+    ):
+        f["verified"] = "yes"
+    if re.search(
+        r"\bopen (?:and|or|plus) investigating\b|\binvestigating (?:and|or|plus) open\b",
+        s,
+    ):
+        f["status"] = "active"
+    elif re.search(r"\bopen\b.*\b(?:excluding|except|without) investigating\b", s):
+        f["status"] = "Open"
     if "historical" in s:
         f["status"] = "Resolved"
     if re.search(r"\b(ongoing|active|unresolved)\b", s):
@@ -114,7 +125,13 @@ def plan(q, active=None, *, extract=False):
         f["period"] = "last"
     if "this month" in s:
         f["period"] = "this"
-    if "today" in s:
+    if "today" in s and (
+        f.get("status") != "active"
+        or re.search(
+            r"\b(?:reported|logged|raised|filed|created|opened|since|from) (?:earlier )?today\b",
+            s,
+        )
+    ):
         f["period"] = "today"
     for key, v in zip(["from", "to"], re.findall(r"\b\d{4}-\d\d-\d\d\b", s)):
         try:
@@ -123,7 +140,7 @@ def plan(q, active=None, *, extract=False):
             return Plan(clarification="Use a valid date in YYYY-MM-DD format.")
     if "failed attempt" in s:
         f["failed"] = "yes"
-    if "department" in s and "department" not in f:
+    if not p.active and "department" in s and "department" not in f:
         match = re.search(r"\b(?:in|for) ([a-z ]{1,50}) department\b", s)
         if match:
             f["department"] = match[1].strip()

@@ -130,9 +130,10 @@ def sql_report(db, p, meta):
         text = f"{total:,} matching incident{'s' if total != 1 else ''}."
         if p.intent == "count" and p.filters.get("status") == "Resolved":
             text += " Counted Resolved only."
+        population = "verified" if p.filters.get("verified") else "resolved"
         if "average" in p.operations:
             text += (
-                f" Average resolution time across {row['resolved']} resolved cases — {row['minutes']} minutes."
+                f" Average resolution time across {row['resolved']} {population} cases — {row['minutes']} minutes."
                 if row["resolved"]
                 else " No resolved cases are available for timing."
             )

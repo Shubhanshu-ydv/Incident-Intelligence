@@ -67,6 +67,37 @@ class Boundary(unittest.TestCase):
             self.assertEqual((m["planner"], p.route), ("GROQ", "CLARIFY"))
         self.assertEqual(self.post.call_count, 7)
 
+    def test_explicit_ticket_context_limits_provider_payload(self):
+        self.post.return_value = output(
+            dict(
+                action="lookup",
+                mode="direct",
+                target="ticket",
+                fields=["title", "department"],
+            )
+        )
+        p, m = prepare("Who logged LIVE-015 and what was the complaint?", db=self.db)
+        messages = self.post.call_args.kwargs["json"]["messages"]
+        data = json.loads(messages[1]["content"])
+        self.assertNotIn("diagnostic_options", data)
+        self.assertNotIn("LIVE-015", str(messages))
+        self.assertEqual(data["explicit_ticket_type"], "LIVE")
+        self.assertLess(len(messages[0]["content"]), 3500)
+        self.assertEqual(p.operations, ["title", "department"])
+
+    def test_invalid_attribute_is_repaired_only_by_provider(self):
+        self.post.side_effect = [
+            output(dict(action="lookup", mode="direct", fields=["unrecognized"])),
+            down(503),
+            down(503),
+            output(dict(action="lookup", mode="direct", fields=["severity"])),
+        ]
+        p, m = prepare("Check LIVE-015", db=self.db)
+        self.assertEqual(m["planner"], "GROQ")
+        self.assertEqual(p.operations, ["severity"])
+        self.assertNotIn("unrecognized", str(self.post.call_args.kwargs["json"]))
+        self.local.assert_not_called()
+
     def test_provider_can_select_only_supported_report_order(self):
         self.post.return_value = output(
             dict(

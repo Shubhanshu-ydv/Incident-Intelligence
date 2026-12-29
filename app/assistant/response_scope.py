@@ -28,11 +28,11 @@ class Reply(BaseModel):
 # Match intentions, not isolated words inside other requests ("time to fix",
 # "failed fixes", "avoid repeating this", "what should we avoid?").
 PARTS = {
-    "causes": r"causes?|caused|causing|why|reasons?|triggers?|triggered|led to|root of|explain why|underlying issue|reasoning behind|brought (?:this|it|that) on|behind (?:this|it|that|the|live)|went wrong|culprit|origin|responsible for this happening|diagnos(?:is|e)",
+    "causes": r"hypothes(?:is|es)|(?:probable|likely|possible|leading) explanation|what (?:(?:would|might|could|most likely) )?explains?|causes?|caused|causing|why|reasons?|triggers?|triggered|led to|root of|explain why|underlying issue|reasoning behind|brought (?:this|it|that) on|behind (?:this|it|that|the|live)|went wrong|culprit|origin|responsible for this happening|diagnos(?:is|e)",
     "fixes": r"solutions?|fix(?:ed|es|ing)?|resolv(?:e|ing)|resolution(?! time| duration)|remed(?:y|ies)|what worked|worked best|what helped|how .*?(?:resolved|handled|repaired|solved|fixed)|what (?:can|should|do) (?:i|we) do|what to do|how to (?:handle|address)|troubleshoot|solve|recover|repair|next steps?|recommend(?:ed|ations?)?|what now|steps|success rate|what to try|how .*? address|corrective actions?|best approach",
     "failures": r"failed attempts?|what failed|what (?:has|had) failed|failed fixes|which .*failed|failures(?: to avoid)?|what (?:did .*? )?try (?:that )?failed|what went unsuccessfully|(?:didn.t|did not|doesn.t|does not|never) work|unsuccessful|approach failed|what (?:should |do |must )?(?:we |i )?(?:avoid|skip|not (?:do|try))|what to avoid|didn.t help",
     "prevention": r"prevent\w*|avoid (?:this|it|recurrence|repeating|future)|stop .* happening|keep .* happening|stop .*recurring|avoidance",
-    "duration": r"average|avg|mean(?! in)|mttr|duration|how long|time taken|resolution time|time to (?:resolve|fix)|how much time|timing|minutes",
+    "duration": r"average|avg|mean(?! in)|mttr|duration|how long|time taken|time estimates?|estimated time|resolution time|time to (?:resolve|fix)|how much time|timing|minutes",
     "comparison": r"alternatives?|other (?:possibilities|explanations|causes)|what else|compare causes|comparison",
     "checks": r"diagnostic (?:checks?|steps?)|how .*?(?:verify|confirm|diagnose)|what (?:should|can|do|would|could|to|checks).*?(?:check|verify|confirm)|what to check|what should .*? look for|checks",
     "procedure": r"sops?|procedures?|escalat\w*|who (?:to|should .*?) contact",
@@ -54,7 +54,7 @@ def interpret(q, prior):
     )
     full = bool(
         re.search(
-            r"\b(?:(?:full|complete|entire|detailed|comprehensive) (?:analysis|report|investigation|breakdown|picture|briefing)|everything|investigate|full details|deep dive)\b",
+            r"\b(?:(?:full|complete|entire|detailed|comprehensive) (?:analysis|report|investigation|breakdown|picture|briefing|recovery plan)|everything|investigate|full details|deep dive)\b",
             q,
         )
     )
@@ -109,6 +109,12 @@ def interpret(q, prior):
     clean = re.sub(
         r"\b(?:how (?:do|can|should) (?:i|we) )?avoid .*? (?:again|recurring)\b",
         "prevent",
+        clean,
+    )
+    # A comparison to a prior service failure is not a request for failed interventions.
+    clean = re.sub(
+        r"\b(?:previous|earlier|prior|past) (?:[\w-]+ ){1,3}failures\b",
+        "previous incidents",
         clean,
     )
     parts = hits(PARTS, clean)

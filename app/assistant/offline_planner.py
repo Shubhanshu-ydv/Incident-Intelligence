@@ -73,6 +73,23 @@ ALIASES = {
     "slove": "solve",
     "faield": "failed",
     "bldg": "block",
+    "blok": "block",
+    "whr": "where",
+    "assign": "assigned",
+    "assignd": "assigned",
+    "cnt": "count",
+    "critcal": "critical",
+    "resolvd": "resolved",
+    "investigatng": "investigating",
+    "prioirty": "priority",
+    "tckets": "tickets",
+    "tix": "tickets",
+    "opn": "open",
+    "dept": "department",
+    "affcted": "affected",
+    "incdnts": "incidents",
+    "wajah": "reason",
+    "karan": "reason",
     "closed": "resolved",
     "similiar": "similar",
     "similer": "similar",
@@ -164,6 +181,38 @@ def prepare_local(question, active=None, history=(), db=None):
     from app.assistant.conversation import chronological, scoped
 
     q = normalize(question)
+    q = re.sub(
+        r"\b(?:hw|how) (?:many|mny)\b|\b(?:headcount|how large is the queue)\b",
+        "count",
+        q,
+    )
+    q = re.sub(r"\b(?:under investigation|being investigated)\b", "investigating", q)
+    q = re.sub(
+        r"\b(?:(?:awaiting|pending) resolution|yet to be resolved)\b", "unresolved", q
+    )
+    q = re.sub(r"\bresolve ho (?:gaye|gayi|gaya)\b", "resolved", q)
+    q = re.sub(
+        r"\b(?:waited the longest|longest waiting|first reported)\b", "oldest", q
+    )
+    q = re.sub(r"\b(?:konse|kaunse|kis) (?:block|jagah)\b", "which block", q)
+    q = re.sub(
+        r"\b(?:shortlist of|which) (?:the )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b(?=.*\b(?:severity|severe|priority)\b)",
+        lambda m: normalize("top " + m[1]),
+        q,
+    )
+    q = re.sub(
+        r"\b(?:koi )?(steps?|solutions?|fix(?:es)?|causes?) (?:nahi|nhi) (?:chahiye|batao)\b",
+        r"skip \1",
+        q,
+    )
+    if re.search(
+        r"\b(?:mark|update|change|modify|close|reassign|reopen|make)\b.*\b(?:live-|hist-|inc-|reporter|resolved|status|assignee)\b",
+        q,
+    ) and not re.search(r"\b(?:why|when|who|how|did|was|has|could)\b", q):
+        return Plan(
+            active=active,
+            clarification="I can only read incidents here. Use the incident page to make changes.",
+        ), {"planner": "Local"}
     q = re.sub(r"\b(kaha+n?|kidhar) (?:pe )?hai\b", "location", q)
     q = re.sub(r"\b(?:ki|ka) (?:jagah|location) (?:kya hai|batao)\b", "location", q)
     q = re.sub(
@@ -186,6 +235,26 @@ def prepare_local(question, active=None, history=(), db=None):
             active=active,
             clarification="I can only read incident data. Ask for a report or an investigation.",
         ), {"planner": "Local"}
+    if re.search(
+        r"\b(?:email addresses|private (?:chat|conversation|message)s?|service role credential|system prompt)\b",
+        q,
+    ):
+        return Plan(
+            active=active,
+            clarification="I can help with authorized incident records. Private account data is unavailable here.",
+        ), {"planner": "Local"}
+    if not active and not history and not re.search(r"\b(?:live|hist|inc)-\w+", q):
+        if re.search(
+            r"\b(?:of these|(?:among|of) those|the (?:earlier|previous|other|second) (?:one|place|building|block|room|ticket)|the two from before|my friend.s (?:case|ticket)|the latter)\b",
+            q,
+        ):
+            return Plan(
+                clarification="Which ticket or set of reports should I use? Please give an incident ID or a campus location."
+            ), {"planner": "Local"}
+        if re.search(r"\b(?:help|problem|issue) with (?:the |my )?portal\b", q):
+            return Plan(
+                clarification="Which portal is affected, and what happens when you use it?"
+            ), {"planner": "Local"}
     from app.assistant.outcomes import route as outcome_route
 
     if db is not None:
@@ -745,6 +814,17 @@ def prepare_local(question, active=None, history=(), db=None):
         )
     ):
         action = "search"
+    if (
+        action == "count"
+        and not (active or filters or history or explicit)
+        and not re.search(
+            r"\b(?:incidents?|tickets?|reports?|cases?|issues?|complaints?|problems?|campus|status|priorit(?:y|ies)|records?|total)\b",
+            q,
+        )
+    ):
+        return unclear(
+            "Which campus incidents should I count? Specify a service, location or status."
+        )
     if action == "clarify":
         return unclear(
             "Please specify a ticket, a campus symptom, or a measure such as incident count or resolution time."

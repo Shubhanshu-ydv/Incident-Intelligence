@@ -12,7 +12,7 @@ from app.assistant.grounding import audit_sample as audit_sample
 
 def attributes(db, p, meta):
     row = db.execute(
-        """select i.incident_id,i.location,i.department,i.room,i.status,i.severity,i.affected_system,
+        """select i.incident_id,i.title,i.location,i.department,i.room,i.status,i.severity,i.affected_system,
     i.reported_at,i.assigned is not null as assigned,pr.email
     from incidents i left join ii_profiles pr on pr.id=i.assigned where i.incident_id=%s""",
         (p.active,),
@@ -21,6 +21,9 @@ def attributes(db, p, meta):
         return "That ticket is unavailable.", [], None
     room = ("Room " if row["room"].isdigit() else "") + row["room"]
     values = {
+        "title": row["title"],
+        "department": row["department"],
+        "room": row["room"],
         "location": f"{row['location']}, {room}, {row['department']}",
         "severity": row["severity"],
         "status": row["status"],
