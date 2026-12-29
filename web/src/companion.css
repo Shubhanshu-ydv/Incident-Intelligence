@@ -301,6 +301,15 @@
   white-space: normal;
   min-width: 9ch;
 }
+.message .guidance-note {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 3px solid var(--orange);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
 .message .answer-table .link {
   white-space: nowrap;
   padding: 2px 0;
