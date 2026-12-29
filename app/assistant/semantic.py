@@ -99,7 +99,11 @@ def compile_plan(d, active, ids, history, codes=()):
             raise ValueError()
         ticket = ids[0]
     elif d.target == "ticket":
-        raise ValueError()
+        # Bind only when the current session and stored conversation agree.
+        # run_turn checks that the record remains visible under current RLS.
+        if not active or state.ticket != active or state.population:
+            raise ValueError()
+        ticket = active
     elif d.target in ("active", "matches", "investigation"):
         ticket = active
         if not ticket and d.target == "active":
@@ -112,7 +116,9 @@ def compile_plan(d, active, ids, history, codes=()):
         raise ValueError()
     if d.target == "population":
         if not state.population:
-            raise ValueError()
+            raise ScopeReview(
+                "There is no prior population. Use target none for a new independent report, or clarify if a previous selection is required."
+            )
         inherited = state.filters.copy()
         if "location" in f or "locations" in f:
             for k in ("location", "room", "locations", "department"):
@@ -437,6 +443,14 @@ Return one JSON object with action diagnose, mode direct, branch matching the se
         prompt += """\nThe previous question already asked for an observation. Do not repeat it. Use the supplied observation, existing evidence or a distinct clarification if there is a real conflict.
 Compare the actual distinguishing observation against example_observations. A shared service or generic complaint alone cannot support a particular branch. If the observation matches a menu option, the JSON shape is {"action":"diagnose","mode":"direct","branch":"<code from pending_options>","parts":["causes","checks"]}. Never place a branch code in clarify. For a question about an earlier investigation, use the relevant evidence tool."""
 
+    if not ids and not selected and not pending:
+        if payload.get("has_population"):
+            prompt += "\nFor a refinement or replacement of the previous result, use target population. Include only changed filters. The server preserves all other restrictions."
+        elif not active:
+            prompt += '\nNo prior list is available. Use target none for new reports. For example, the earliest active case uses {"action":"lookup","mode":"direct","target":"none","filters":{"status":"active"},"order":"oldest","limit":1}. If the user references a missing item, list or group return {"action":"clarify","mode":"direct","clarify":"ticket"}. Never choose a service without evidence.'
+        else:
+            prompt += "\nAn existing conversation ticket is available. For a follow-up about a single attribute return lookup with target active and the requested fields only."
+
     def validate(value):
         try:
             d = validated_instruction(value, pending)
@@ -561,7 +575,7 @@ Compare the actual distinguishing observation against example_observations. A sh
         for x in attempts
     ):
         msg = "I couldn't validate a plan for this request. Please clarify the incident or the result you need."
-        if repair.get("reason") or selected:
+        if pending or selected:
             msg = "I couldn't validate a diagnosis from that reply. You don't need to repeat it. If you have an incident ID, ask for its full investigation."
         if repair.get("reason", "").startswith("The previous investigation"):
             msg = "Should I count verified reports with the same leading cause, or all confirmed campus reports?"

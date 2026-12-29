@@ -292,6 +292,58 @@ class Boundary(unittest.TestCase):
         ]:
             self.assertNotIn(s, str(data))
 
+    def test_implicit_ticket_binding_requires_matching_thread(self):
+        d = Instruction(
+            action="lookup", mode="direct", target="ticket", fields=["status"]
+        )
+        history = [{"state": {"ticket": "LIVE-005"}}]
+        p, _ = compile_plan(d, "LIVE-005", [], history)
+        self.assertEqual(p.active, "LIVE-005")
+        for current in (None, "LIVE-006"):
+            with self.assertRaises(ValueError):
+                compile_plan(d, current, [], history)
+
+    def test_misplaced_duration_is_only_accepted_for_average(self):
+        self.post.return_value = output(
+            dict(
+                action="average",
+                mode="direct",
+                fields=["duration"],
+                filters={"verified": True},
+            )
+        )
+        p, m = prepare("Mean verified recovery time", db=self.db)
+        self.assertEqual((p.intent, p.filters), ("average", {"verified": "yes"}))
+        self.assertEqual(self.post.call_count, 1)
+        self.post.return_value = output(
+            dict(action="lookup", mode="direct", fields=["duration"])
+        )
+        self.assertEqual(prepare("Which issue?", db=self.db)[0].route, "CLARIFY")
+
+    def test_missing_population_needs_a_fresh_provider_decision(self):
+        self.post.side_effect = [
+            output(
+                dict(
+                    action="lookup",
+                    mode="direct",
+                    target="population",
+                    order="oldest",
+                    limit=1,
+                )
+            ),
+            down(503),
+            down(503),
+            output(dict(action="clarify", mode="direct", clarify="ticket")),
+        ]
+        p, m = prepare("First on that list?", db=self.db)
+        self.assertEqual(p.route, "CLARIFY")
+        self.assertEqual(m["planner"], "GROQ")
+        self.assertIn(
+            "no prior population",
+            self.post.call_args.kwargs["json"]["messages"][0]["content"],
+        )
+        self.local.assert_not_called()
+
     def test_population_binding(self):
         memory = [
             {
