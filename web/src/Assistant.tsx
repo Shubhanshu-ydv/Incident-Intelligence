@@ -401,11 +401,35 @@ export function useConversation({ api, task, refresh, busy, screen }) {
     history([]);
   };
   useEffect(() => {
-    if (screen === "Assistant" && messages.length) {
-      const region = chatScroll.current;
-      const newest = region?.querySelector<HTMLElement>(".message:last-child");
-      if (newest) region.scrollTop = newest.offsetTop - 16;
-    }
+    const region = chatScroll.current;
+    const newest = region?.querySelector<HTMLElement>(".message:last-child");
+    if (screen !== "Assistant" || !region || !newest) return;
+
+    // Preserve the start of the latest answer when the layout reflows.
+    // Leave the scroll position alone if the reader has moved into history.
+    const showLatest = () => {
+      region.scrollTop = Math.max(0, newest.offsetTop - 12);
+    };
+    showLatest();
+    let width = region.clientWidth;
+    let following = true;
+    const trackPosition = () => {
+      if (width !== region.clientWidth) return;
+      following =
+        region.scrollTop + region.clientHeight >= region.scrollHeight - 16 ||
+        Math.abs(region.scrollTop - newest.offsetTop) <= 24;
+    };
+    const resize = new ResizeObserver(() => {
+      if (width === region.clientWidth) return;
+      width = region.clientWidth;
+      if (following) showLatest();
+    });
+    region.addEventListener("scroll", trackPosition, { passive: true });
+    resize.observe(region);
+    return () => {
+      resize.disconnect();
+      region.removeEventListener("scroll", trackPosition);
+    };
   }, [screen, messages]);
 
   return {
