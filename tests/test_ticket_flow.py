@@ -118,6 +118,37 @@ class TicketFlow(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
+    def test_chat_saturation_leaves_dashboard_available_and_recovers(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier, Event
+
+        ready, release = Barrier(4, timeout=10), Event()
+        original = server.run_turn
+
+        def delayed(*args):
+            ready.wait()
+            if not release.wait(15):
+                raise TimeoutError("Delayed turn was not released")
+            return original(*args)
+
+        question = "What's the status of LIVE-006?"
+        with (
+            patch.object(server, "run_turn", side_effect=delayed),
+            ThreadPoolExecutor(3) as workers,
+        ):
+            chats = [workers.submit(self.ask, question) for _ in range(3)]
+            try:
+                ready.wait()
+                busy = self.http.post("/chat", json={"question": question})
+                self.assertEqual(busy.status_code, 429)
+                self.assertEqual(busy.headers["retry-after"], "3")
+                self.assertEqual(self.http.get("/metrics").status_code, 200)
+            finally:
+                release.set()
+            for chat in chats:
+                self.assertIn("Open", chat.result()["answer"])
+        self.assertIn("Open", self.ask(question)["answer"])
+
     def test_postgres_rejects_deferred_constraint_before_success(self):
         self.deferred_failure = True
         response = self.http.post("/incidents", json=self.report)

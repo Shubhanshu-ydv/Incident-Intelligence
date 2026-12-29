@@ -117,7 +117,9 @@ try {
           (chat.length
             ? "Resolution time\nAverage resolution time across 5 similar verified cases · 60.20 minutes."
             : "Previously worked\nCheck the term mapping.\n\n" +
-              "Confirm the original request, account, term and receipt with the designated office.\n\n".repeat(6)),
+              "Confirm the original request, account, term and receipt with the designated office.\n\n".repeat(
+                6,
+              )),
       });
       return reply(chat.at(-1));
     }
@@ -172,23 +174,37 @@ try {
   await page.locator(".message").nth(1).waitFor();
   assert.equal(chat.length, 2);
   await page.setViewportSize({ width: 390, height: 844 });
-  const visibleAnswer = () => page.evaluate(() => {
-    const feed = document.querySelector(".chat-flow");
-    const answer = feed.querySelector(".message:last-child [role=note]");
-    const rect = answer.getBoundingClientRect();
-    const area = feed.getBoundingClientRect();
-    return rect.top >= area.top && rect.bottom <= area.bottom &&
-      document.documentElement.scrollWidth <= innerWidth;
-  });
-  await page.waitForFunction(() => {
-    const feed = document.querySelector(".chat-flow");
-    const latest = [...feed.querySelectorAll(".message:last-child p")].find(el =>
-      el.textContent.includes("Average resolution time"),
-    );
-    if (!latest) return false;
-    return latest.getBoundingClientRect().bottom <= feed.getBoundingClientRect().bottom;
-  }, null, { timeout: 3000 });
-  assert.ok(await visibleAnswer(), "Keep the latest guidance visible on a phone");
+  const visibleAnswer = () =>
+    page.evaluate(() => {
+      const feed = document.querySelector(".chat-flow");
+      const answer = feed.querySelector(".message:last-child [role=note]");
+      const rect = answer.getBoundingClientRect();
+      const area = feed.getBoundingClientRect();
+      return (
+        rect.top >= area.top &&
+        rect.bottom <= area.bottom &&
+        document.documentElement.scrollWidth <= innerWidth
+      );
+    });
+  await page.waitForFunction(
+    () => {
+      const feed = document.querySelector(".chat-flow");
+      const latest = [...feed.querySelectorAll(".message:last-child p")].find(
+        (el) => el.textContent.includes("Average resolution time"),
+      );
+      if (!latest) return false;
+      return (
+        latest.getBoundingClientRect().bottom <=
+        feed.getBoundingClientRect().bottom
+      );
+    },
+    null,
+    { timeout: 3000 },
+  );
+  assert.ok(
+    await visibleAnswer(),
+    "Keep the latest guidance visible on a phone",
+  );
   assert.deepEqual(failures, []);
   console.log(
     "PASS: paging, failed save + retry, refresh, ticket context, labelled evidence and follow-up",

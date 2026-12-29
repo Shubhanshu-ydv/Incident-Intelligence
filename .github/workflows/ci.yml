@@ -78,6 +78,7 @@ jobs:
         run: |
           "$pythonLocation/bin/python" -m evaluation.turns
           "$pythonLocation/bin/python" -m evaluation.score_turns --strict offline
+          "$pythonLocation/bin/python" -m tests.browser_journey
       - name: Audit dependencies
         run: |
           pip-audit -r requirements.txt --no-deps --disable-pip
