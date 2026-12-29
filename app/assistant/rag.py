@@ -54,7 +54,12 @@ def answer(db, p):
         )
     if not cases:
         return (
-            "Insufficient matching evidence. No verified case met the requested scope and relevance checks. I can't infer a cause or recommend a fix from these records.",
+            "Insufficient matching evidence. No verified case matched closely enough. "
+            + (
+                "Check the selected service and describe the exact symptom and any error message in the report."
+                if current
+                else "Which service is affected, and what symptom or error did you see?"
+            ),
             [],
             None,
         )

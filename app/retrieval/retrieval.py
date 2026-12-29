@@ -2,6 +2,7 @@
 
 import json
 import re
+import os
 from app.retrieval.model import MODEL, embed
 from app.db.incident_queries import conditions
 from app.retrieval.reranker import rerank
@@ -9,6 +10,7 @@ from app.retrieval.language import translated_symptom, repair_spelling, explicit
 
 TICKET_FLOOR = 0.48
 TEXT_FLOOR = 0.37
+MIN_CORROBORATED_SCORE = 0.40
 
 
 def keywords(text):
@@ -77,7 +79,7 @@ def relevant(row, query=""):
             or logit >= -6.0
             or (logit >= -7.0 and corroborated(query, row))
         )
-    return cosine >= 0.40 and logit is not None and logit >= -3.5
+    return cosine >= MIN_CORROBORATED_SCORE and logit is not None and logit >= -3.5
 
 
 def compatible_observations(query, row):
@@ -98,13 +100,17 @@ def compatible_observations(query, row):
 
 
 def filter_relevant(p, rows, query):
-    kept = [
-        row
-        for row in rows
-        if compatible_observations(query, row) and relevant(row, query)
-    ]
+    compatible = [row for row in rows if compatible_observations(query, row)]
+    kept = [row for row in compatible if relevant(row, query)]
     if not kept:
-        p.evidence_gap = True
+        if not rows:
+            p.rejection_stage = "scope"
+        elif not compatible:
+            p.rejection_stage = "observations"
+        elif max(row["score"] or 0 for row in compatible) < MIN_CORROBORATED_SCORE:
+            p.rejection_stage = "similarity"
+        else:
+            p.rejection_stage = "pair_support"
     return kept
 
 
@@ -132,7 +138,38 @@ def symptom_text(text):
     return reduced.strip(" ?.!") or text
 
 
+def allows_examples(current):
+    """One-way access to seed guidance. Never change a report's visibility."""
+    return (
+        not current["is_synthetic"]
+        and os.getenv("II_SYNTHETIC_GUIDANCE", "true").lower() == "true"
+    )
+
+
+def compatible_sample(p, current, rows):
+    """Recheck the original evidence boundary when reusing a previous sample."""
+    if not current or not rows:
+        return False
+    if any(r["affected_system"] != current["affected_system"] for r in rows):
+        return False
+    origins = {r["is_synthetic"] for r in rows}
+    if origins == {current["is_synthetic"]}:
+        return True
+    if (
+        origins == {True}
+        and allows_examples(current)
+        and all(
+            r["category"] == current["category"] and r["history_edition"] for r in rows
+        )
+    ):
+        p._synthetic_guidance = current["affected_system"]
+        return True
+    return False
+
+
 def retrieve(db, p):
+    p.rejection_stage = None
+    p._synthetic_guidance = None
     current = None
     query = symptom_text(p.semantic)
     if not p.active:
@@ -153,9 +190,18 @@ def retrieve(db, p):
     # a reference and must never be included among its own matches.
     scope = {k: v for k, v in p.filters.items() if not current or k != "incident_id"}
     where, args = conditions(scope, p.population)
+    use_examples = current is not None and allows_examples(current)
     if current:
-        where += " and i.affected_system=%s and i.is_synthetic=%s"
-        args.extend([current["affected_system"], current["is_synthetic"]])
+        where += " and i.affected_system=%s"
+        args.append(current["affected_system"])
+        if use_examples:
+            # RLS restricts the edition. Never mix open seed tickets into guidance.
+            where += """ and (not i.is_synthetic or (i.history_edition is not null
+                and i.category=%s and r.verified and i.status='Resolved'))"""
+            args.append(current["category"])
+        else:
+            where += " and i.is_synthetic=%s"
+            args.append(current["is_synthetic"])
     if p.matched:
         where += " and i.incident_id=any(%s)"
         args.append(p.matched)
@@ -171,9 +217,16 @@ def retrieve(db, p):
     # of vector rank. Rank fusion is bounded and never overrides evidence floors.
     tokens = list(dict.fromkeys(re.findall(r"[a-z0-9]{3,}", query.lower())))[:48]
     lexical = " | ".join(tokens) or "unmatched"
+    # Select the evidence population before the top-k cut. Even a large seed
+    # collection must not push a qualifying private result out of both lists.
+    population = "select * from authorized"
+    if use_examples:
+        population += """ where is_synthetic = (not exists (
+            select from authorized where not is_synthetic and score >= %s))"""
+        args.append(TICKET_FLOOR)
     cases = db.execute(
         f"""with q as (select to_tsquery('english',%s) terms),
-        eligible as materialized (
+        authorized as materialized (
         select i.incident_id,i.title,i.location,i.department,i.room,i.status,i.affected_system,i.symptoms,i.is_synthetic,h.episode,
           r.root_cause,r.resolution_steps,r.failed_attempts,r.diagnostic_steps,r.prevention_steps,r.resolution_time_minutes,
           i.category,i.xmin::text||'/'||r.xmin::text as row_version,
@@ -181,6 +234,7 @@ def retrieve(db, p):
           ts_rank_cd(to_tsvector('english',j.content),q.terms) lex
         from q cross join incidents i left join ii_history_context h on h.incident_id=i.incident_id join jobs j on j.source=i.incident_id {join} resolutions r on r.incident_id=i.incident_id and r.verified and i.status='Resolved'
         where j.kind='incidents' and j.model=%s and j.embedding is not null and i.incident_id<>%s and {where}),
+        eligible as ({population}),
         dense as (select incident_id,row_number() over(order by score desc,incident_id) pos from eligible order by score desc,incident_id limit %s),
         words as (select incident_id,row_number() over(order by lex desc,score desc,incident_id) pos from eligible where lex>0 order by lex desc,score desc,incident_id limit %s)
         select e.*,coalesce(1.0/(60+d.pos),0)::float+coalesce(1.0/(60+w.pos),0)::float fusion
@@ -188,6 +242,12 @@ def retrieve(db, p):
         where d.pos is not null or w.pos is not null order by score desc,e.incident_id""",
         [lexical, vec, MODEL, p.active or "", *args, size, size],
     ).fetchall()
+    if current:
+        if not cases or cases[0]["score"] < TICKET_FLOOR:
+            p.rejection_stage = "similarity" if cases else "scope"
+            return [], [], current
+        if use_examples and cases[0]["is_synthetic"]:
+            p._synthetic_guidance = current["affected_system"]
     if p.intent == "search":
         cases.sort(key=lambda c: c["score"] + 0.8 * c["fusion"], reverse=True)
 
@@ -207,7 +267,7 @@ def retrieve(db, p):
             p.active,
             current and current["affected_system"],
             current and current["category"],
-            current and current["is_synthetic"],
+            current and cases[0]["is_synthetic"],
         ),
     ).fetchall()
 
@@ -244,16 +304,6 @@ def retrieve(db, p):
             + (0.10 if precise else 0)
         )
 
-    if current:
-        same = [
-            c
-            for c in cases
-            if c["affected_system"].casefold() == current["affected_system"].casefold()
-        ]
-        if same:
-            cases = same
-        elif not cases or cases[0]["score"] < 0.55:
-            return [], [], current
     if not current and not p.matched and not p.filters.get("affected_system"):
         # No change to the selected tool or database authorization. Never cite a
         # different service when a user supplied a single recognizable one.
@@ -302,6 +352,7 @@ def retrieve(db, p):
                     reverse=True,
                 )
     if not ranked:
+        p.rejection_stage = "scope"
         return [], [], current
     service = ranked[0]["affected_system"]
     # Avoid mixing correction procedures across unrelated campus services.
@@ -380,7 +431,7 @@ def retrieve(db, p):
                 service,
                 p.active,
                 matches[0]["root_cause"],
-                current["is_synthetic"],
+                matches[0]["is_synthetic"],
                 (current.get("symptoms") or [""])[0],
             ),
         ).fetchone()

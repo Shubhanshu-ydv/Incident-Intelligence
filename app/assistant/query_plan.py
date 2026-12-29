@@ -23,13 +23,17 @@ class Plan(BaseModel):
     filters: dict[str, str] = {}
     matched: list[str] = []
     reranked: bool = False
-    evidence_gap: bool = False
+    rejection_stage: (
+        Literal["similarity", "pair_support", "observations", "scope"] | None
+    ) = None
+    _synthetic_guidance: str | None = PrivateAttr(default=None)
     _versions: dict[str, str] = PrivateAttr(default_factory=dict)
     procedure_version: str | None = None
     population: list[str] | None = None
     focus: str = ""
     reply: Reply | None = None
     fields: list[str] = []
+    order: Literal["oldest", "newest"] | None = None
     limit: int = 10
     semantic: str = ""
     operations: list[str] = []

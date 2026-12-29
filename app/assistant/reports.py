@@ -16,9 +16,44 @@ def table(meta, headers, rows):
     }
 
 
+def status_count(db, p):
+    """Keep the requested status in conversation state. Show its sibling for context."""
+    status = p.filters["status"]
+    where, args = conditions({**p.filters, "status": "active"}, p.population)
+    counts = db.execute(
+        f"""select count(*) filter (where status='Open') as opened,
+                count(*) filter (where status='Investigating') as investigating
+                from incidents i where {where}""",
+        args,
+    ).fetchone()
+    opened, investigating = counts["opened"], counts["investigating"]
+    active = opened + investigating
+    total = {"Open": opened, "Investigating": investigating, "active": active}[status]
+    scope = "unresolved" if status == "active" else status
+    text = f"{total:,} matching incident{'s' if total != 1 else ''}."
+    severity = p.filters.get("severity", "").lower()
+    label = f" {severity}" if severity else ""
+    return (
+        (
+            f"{text} I counted {scope}{label} tickets. "
+            f"Across both statuses, there are {opened:,} Open and {investigating:,} Investigating "
+            f"({active:,} unresolved in total)."
+        ),
+        [],
+        None,
+    )
+
+
 def sql_report(db, p, meta):
     where, args = conditions(p.filters, p.population)
     dimension = p.filters.get("group")
+    if (
+        p.intent == "count"
+        and not dimension
+        and "average" not in p.operations
+        and p.filters.get("status") in {"Open", "Investigating", "active"}
+    ):
+        return status_count(db, p)
     if p.intent in ("count", "average", "group"):
         label = groups[dimension] if dimension else "'Total'::text"
         order = "label" if dimension == "month" else "n desc,label"
@@ -93,6 +128,8 @@ def sql_report(db, p, meta):
             return text, [], None
         row = rows[0]
         text = f"{total:,} matching incident{'s' if total != 1 else ''}."
+        if p.intent == "count" and p.filters.get("status") == "Resolved":
+            text += " Counted Resolved only."
         if "average" in p.operations:
             text += (
                 f" Average resolution time across {row['resolved']} resolved cases — {row['minutes']} minutes."
@@ -112,10 +149,11 @@ def sql_report(db, p, meta):
         scope = p.filters["status"].lower()
         text = f"Showing {len(rows)} {scope} incidents by severity, newest first within each level."
     else:
-        text = f"Showing {len(rows)} matching incident{'s' if len(rows) != 1 else ''}, newest first."
+        text = f"Showing {len(rows)} matching incident{'s' if len(rows) != 1 else ''}, {p.order or 'newest'} first."
     table(
         meta,
-        ["#", "Incident", "Severity", "Status", "Location", "Service", "Issue"],
+        ["#", "Incident", "Severity", "Status", "Location", "Service", "Issue"]
+        + (["Reported"] if p.order else []),
         [
             [
                 n,
@@ -126,6 +164,7 @@ def sql_report(db, p, meta):
                 r["affected_system"],
                 r["title"],
             ]
+            + ([r["reported_at"].strftime("%d %b %Y, %H:%M %Z")] if p.order else [])
             for n, r in enumerate(rows, 1)
         ],
     )
@@ -133,6 +172,11 @@ def sql_report(db, p, meta):
         r = rows[0]
         room = ("Room " if r["room"].isdigit() else "") + r["room"]
         text = f"{refs[0]} · {r['location']} · {r['department']} · {room}\n{r['description']}"
+        if p.order:
+            text = (
+                f"{p.order.title()} matching report · {r['status']} · {r['reported_at']:%d %b %Y, %H:%M %Z}\n"
+                + text
+            )
         p.active = refs[0]
     return text, refs, None
 
@@ -273,8 +317,15 @@ def execute(db, p, meta):
             meta["steps"].append(
                 "Showing verified evidence without additional AI text. The original AI plan was preserved."
             )
-    if p.evidence_gap:
-        meta["steps"].append("No candidate had enough support for the reported symptom")
+    if p.rejection_stage:
+        meta["steps"].append(
+            {
+                "scope": "No indexed case matched the selected service and filters",
+                "observations": "The examples conflicted with the reported observation",
+                "similarity": "No candidate met the minimum symptom similarity",
+                "pair_support": "The candidates lacked sufficient supporting evidence for these symptoms",
+            }[p.rejection_stage]
+        )
     if p.reranked:
         meta["steps"].append(
             "Reordered eligible symptoms using the local cross-encoder"
@@ -286,6 +337,17 @@ def execute(db, p, meta):
         and p.focus not in ("service", "casebook")
     ):
         result = evidence.audit_sample(db, p, meta, result)
+    if p._synthetic_guidance and result[1]:
+        meta["synthetic_guidance"] = True
+        meta["steps"].append(
+            "Used verified synthetic examples for this service and category"
+        )
+        result = (
+            f"Synthetic examples · {p._synthetic_guidance} · The cause of this report is unconfirmed.\n\n"
+            + result[0],
+            result[1],
+            result[2],
+        )
     remember(p, meta)
     return result
 

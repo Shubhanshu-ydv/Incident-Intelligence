@@ -97,13 +97,17 @@ def structured(db, p):
         "count": "count(*)",
         "average": "round(avg(extract(epoch from (resolved_at-reported_at))/60),2)",
         "group": groups[p.filters.get("group", "category")] + " as label,count(*) as n",
-        "lookup": "incident_id,title,status,severity,location,department,room,category,description,affected_system",
+        "lookup": "incident_id,title,status,severity,location,department,room,category,description,affected_system,reported_at",
     }[p.intent]
     if p.filters.get("group") == "department":
         where += " and department is not null"
     tail = {
         "group": " group by 1 order by n desc,label",
-        "lookup": " order by reported_at desc,incident_id"
+        "lookup": (
+            " order by reported_at asc,incident_id"
+            if p.order == "oldest"
+            else " order by reported_at desc,incident_id"
+        )
         + (
             ""
             if p.focus == "all" or p.population is not None

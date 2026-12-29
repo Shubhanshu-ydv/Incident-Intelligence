@@ -61,6 +61,42 @@ def remember(p, m):
     m["state"] = s.model_dump()
 
 
+def chronological(q, filters, population=None):
+    """Bind date ordering only for a list request, including its previous row scope."""
+    ordering = re.search(r"\b(oldest|earliest|latest|newest|most recent)\b", q)
+    if not ordering or re.search(
+        r"\b(count|how many|average|cause|fix|resolution|similar|most severe|priority)\b",
+        q,
+    ):
+        return None
+    if population is None and not re.search(
+        r"\b(incidents?|reports?|tickets?|cases?|issues?)\b", q
+    ):
+        return None
+    size = re.search(
+        r"\b(\d+)\s+(?:oldest|earliest|latest|newest|most recent)\b|\b(?:oldest|earliest|latest|newest|most recent)\s+(\d+)\b",
+        q,
+    )
+    limit = (
+        int(size[1] or size[2])
+        if size
+        else (
+            15 if re.search(r"\b(incidents|reports|tickets|cases|issues)\b", q) else 1
+        )
+    )
+    if not 1 <= limit <= 50:
+        return Plan(clarification="Choose between 1 and 50 reports.")
+    return Plan(
+        route="SQL",
+        intent="lookup",
+        operations=["lookup"],
+        filters=filters,
+        population=population,
+        limit=limit,
+        order="oldest" if ordering[0] in ("oldest", "earliest") else "newest",
+    )
+
+
 def scoped(q, active, history):
     state = previous(history)
 
@@ -156,6 +192,10 @@ def scoped(q, active, history):
         return ask(
             "There are no tickets in the previous selection. Please choose another group."
         )
+    if continuation and not compare:
+        ordered = chronological(q, f, selected)
+        if ordered:
+            return emit(ordered)
     if compare:
         f["locations"] = ",".join(locations)
     dim = (
@@ -238,21 +278,18 @@ def failure_rate(db, p):
 
 def hypothesis(db, p, m):
     from app.assistant.evidence import verified
+    from app.retrieval.retrieval import compatible_sample
 
     rows = verified(db, {}, p.matched)
     current = db.execute(
-        "select symptoms,affected_system,is_synthetic from incidents where incident_id=%s",
+        "select symptoms,affected_system,is_synthetic,category from incidents where incident_id=%s",
         (p.active,),
     ).fetchone()
     if (
         not current
         or not rows
         or [r["incident_id"] for r in rows] != p.matched
-        or any(
-            r["affected_system"] != current["affected_system"]
-            or r["is_synthetic"] != current["is_synthetic"]
-            for r in rows
-        )
+        or not compatible_sample(p, current, rows)
     ):
         return (
             "The previous evidence is unavailable or has changed. Please investigate again.",
@@ -294,7 +331,7 @@ def hypothesis(db, p, m):
             for r in db.execute(
                 f"""select i.incident_id from incidents i join resolutions r using(incident_id)
           where i.status='Resolved' and r.verified and r.root_cause=%s and i.is_synthetic=%s and {where} order by i.incident_id""",
-                [cause, current["is_synthetic"], *args],
+                [cause, rows[0]["is_synthetic"], *args],
             ).fetchall()
         ]
         if m.get("planning_mode") in ("primary", "backup"):
@@ -312,7 +349,7 @@ def hypothesis(db, p, m):
             (
                 service,
                 cause,
-                current["is_synthetic"],
+                rows[0]["is_synthetic"],
                 (current.get("symptoms") or [""])[0],
             ),
         ).fetchone()

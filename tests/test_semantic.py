@@ -67,6 +67,26 @@ class Boundary(unittest.TestCase):
             self.assertEqual((m["planner"], p.route), ("GROQ", "CLARIFY"))
         self.assertEqual(self.post.call_count, 7)
 
+    def test_provider_can_select_only_supported_report_order(self):
+        self.post.return_value = output(
+            dict(
+                action="lookup",
+                mode="direct",
+                order="oldest",
+                limit=1,
+                filters={"status": "active"},
+            )
+        )
+        p, m = prepare("Earliest unresolved report?", db=self.db)
+        self.assertEqual((p.route, p.intent, p.limit), ("SQL", "lookup", 1))
+        self.assertEqual(p.order, "oldest")
+        with self.assertRaises(ValueError):
+            Instruction(action="lookup", mode="direct", order="reported_at desc")
+        with self.assertRaises(ValueError):
+            compile_plan(
+                Instruction(action="rank", mode="direct", order="oldest"), None, [], []
+            )
+
     def test_provider_owns_action_and_fields(self):
         self.post.return_value = output(
             dict(action="lookup", mode="direct", target="ticket", fields=["service"])

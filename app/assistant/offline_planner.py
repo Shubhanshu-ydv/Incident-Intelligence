@@ -161,7 +161,7 @@ def fallback(q, active):
 
 
 def prepare_local(question, active=None, history=(), db=None):
-    from app.assistant.conversation import scoped
+    from app.assistant.conversation import chronological, scoped
 
     q = normalize(question)
     q = re.sub(r"\b(kaha+n?|kidhar) (?:pe )?hai\b", "location", q)
@@ -623,6 +623,10 @@ def prepare_local(question, active=None, history=(), db=None):
         and action not in ("investigate", "search")
     ):
         return unclear("Which incident or campus service should I investigate?")
+    if not explicit:
+        ordered = chronological(q, filters)
+        if ordered:
+            return done(ordered)
     if re.search(r"\b(?:least severe|lowest priority|oldest|fastest|slowest)\b", q):
         return unclear(
             "I can rank by highest severity or list the newest reports. Which would you like?"

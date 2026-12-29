@@ -3,7 +3,7 @@
 from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
 from app.db.incident_queries import conditions
-from app.retrieval.retrieval import retrieve
+from app.retrieval.retrieval import compatible_sample, retrieve
 from app.assistant.briefing import safe_payload, select_claims, CLAIM_PROMPT
 from app.llm.providers import ask
 from app.assistant.findings import focused
@@ -46,7 +46,7 @@ def verified(db, filters, ids=None):
         order = "array_position(%s::text[],i.incident_id)"
         args.extend([ids, ids])
     return db.execute(
-        f"""select i.incident_id,i.title,i.location,i.room,i.department,i.affected_system,i.symptoms,i.is_synthetic,i.category,
+        f"""select i.incident_id,i.title,i.location,i.room,i.department,i.affected_system,i.symptoms,i.is_synthetic,i.category,i.history_edition,
         r.root_cause,r.resolution_steps,r.failed_attempts,r.prevention_steps,r.diagnostic_steps,r.resolution_time_minutes
         from incidents i join resolutions r using(incident_id)
         where i.status='Resolved' and r.verified and {where} order by {order}""",
@@ -147,6 +147,17 @@ def previous(db, p, meta):
             [],
             None,
         )
+    if p.active and p.active not in p.matched:
+        ticket = db.execute(
+            "select affected_system,category,is_synthetic from incidents where incident_id=%s",
+            (p.active,),
+        ).fetchone()
+        if not compatible_sample(p, ticket, rows):
+            return (
+                "The previous evidence is no longer applicable. Please investigate again.",
+                [],
+                None,
+            )
     meta["steps"].append(
         f"Rechecked {len(rows)} previous cases and their verified resolutions"
     )

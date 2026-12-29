@@ -47,6 +47,8 @@ class ScopeReview(ValueError):
 def compile_plan(d, active, ids, history, codes=()):
     """Bind opaque references and implement tool contracts. Never reclassify the request."""
     a = d.action
+    if d.order and (a != "lookup" or d.target not in ("none", "population")):
+        raise ValueError("Report order applies only to lists")
     f = filters(d.filters)
     prev = history[0] if history else {}
     state = previous(history)
@@ -164,7 +166,14 @@ def compile_plan(d, active, ids, history, codes=()):
         raise ValueError()
     if codes and a != "case_record":
         raise ValueError()
-    p = Plan(route="SQL", filters=f, active=ticket, limit=d.limit, semantic=d.query)
+    p = Plan(
+        route="SQL",
+        filters=f,
+        active=ticket,
+        limit=d.limit,
+        order=d.order,
+        semantic=d.query,
+    )
     if d.target == "population":
         p.population = state.rows
     if a in ("count", "average", "group", "rank", "lookup", "failure_rate"):
@@ -296,7 +305,11 @@ def compile_plan(d, active, ids, history, codes=()):
             if not matches:
                 raise ValueError()
             meta["cause_group_used"] = True
-        if a == "evidence" and active and state.ticket == active:
+        if (
+            a in ("evidence", "longest", "fastest")
+            and active
+            and state.ticket == active
+        ):
             p.active = active
         if a in ("support", "challenge", "cause_count") or meta.get(
             "resumed_investigation"

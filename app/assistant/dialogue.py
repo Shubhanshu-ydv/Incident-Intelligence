@@ -186,6 +186,7 @@ def discourse(q, active, explicit, prior, f, meta, action, parts):
             return Plan(
                 route="SQL",
                 intent="lookup",
+                active=active,
                 matched=ids,
                 focus="fastest" if match("fastest|shortest|quickest") else "longest",
                 operations=["compare_times"],

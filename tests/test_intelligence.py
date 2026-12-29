@@ -3,6 +3,7 @@
 import unittest
 import os
 import uuid
+from unittest.mock import patch
 from datetime import datetime, timedelta
 from app.assistant import intelligence as intel
 from app.api import server as api
@@ -137,7 +138,19 @@ class WorkflowTests(unittest.TestCase):
                     route="HYBRID",
                     reply=Reply(style="full"),
                 )
-                self.assertFalse(retrieve(db, plan)[0])
+                with patch.dict(os.environ, II_SYNTHETIC_GUIDANCE="false"):
+                    self.assertFalse(retrieve(db, plan)[0])
+                with patch.dict(os.environ, II_SYNTHETIC_GUIDANCE="true"):
+                    rows, _, current = retrieve(db, plan)
+                    self.assertFalse(current["is_synthetic"])
+                    self.assertTrue(rows)
+                    self.assertTrue(
+                        all(
+                            row["is_synthetic"]
+                            and row["affected_system"] == "Scholarship portal"
+                            for row in rows
+                        )
+                    )
                 self.assertFalse(intel.library(db, plan))
                 analyst = identity(db, ids[1])
                 cluster = next(
