@@ -2,8 +2,9 @@ import os
 import time
 import threading
 import logging
+import math
 from contextlib import asynccontextmanager
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from typing import Literal, Annotated
 from uuid import UUID
 from data.campus import UNIVERSITY, SERVICES
@@ -54,16 +55,62 @@ app = FastAPI(title="IncidentAtlas · CU campus simulation", lifespan=lifespan)
 @app.middleware("http")
 async def guard(request, call_next):
     try:
-        if int(request.headers.get("content-length", 0)) > 48000:
-            response = JSONResponse({"detail": "Payload too large"}, 413)
-        else:
-            response = await call_next(request)
+        response = await call_next(request)
     except Exception as e:
         logging.warning("Request failed: %s", type(e).__name__)
         response = JSONResponse({"detail": "Service unavailable"}, 503)
     response.headers["Cache-Control"] = "no-store"
     return response
 
+
+class BodyLimit:
+    """Bound chunked bodies before JSON parsing, including requests without a size."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        length = dict(scope["headers"]).get(b"content-length", b"0")
+        if not length.isdigit() or len(length) > 18:
+            return await JSONResponse(
+                {"detail": "Invalid body length"},
+                400,
+                headers={"Cache-Control": "no-store"},
+            )(scope, receive, send)
+        body = bytearray()
+        if int(length) <= MAX_BODY:
+            while True:
+                event = await receive()
+                if event["type"] == "http.disconnect":
+                    return
+                data = event.get("body", b"")
+                if len(body) + len(data) > MAX_BODY:
+                    break
+                body.extend(data)
+                if not event.get("more_body"):
+                    sent = False
+
+                    async def replay():
+                        nonlocal sent
+                        if sent:
+                            return await receive()
+                        sent = True
+                        return {
+                            "type": "http.request",
+                            "body": bytes(body),
+                            "more_body": False,
+                        }
+
+                    return await self.app(scope, replay, send)
+        return await JSONResponse(
+            {"detail": "Payload too large"}, 413, headers={"Cache-Control": "no-store"}
+        )(scope, receive, send)
+
+
+MAX_BODY = 48000
+app.add_middleware(BodyLimit)
 
 # Register last so the guard’s early error responses also receive CORS headers.
 app.add_middleware(
@@ -73,6 +120,7 @@ app.add_middleware(
     ).split(","),
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Retry-After"],
 )
 
 
@@ -113,19 +161,26 @@ def config():
     return dict(url=os.environ["SUPABASE_URL"].rstrip("/"), key=key)
 
 
-rates = defaultdict(deque)
+rates = OrderedDict()
 lock = threading.Lock()
 
 
 def limit(uid, n):
     with lock:
         now = time.monotonic()
-        hits = rates[uid]
-        while hits and hits[0] < now - 60:
+        # Oldest last-use first. Prune dormant identities without a full scan.
+        while rates and next(iter(rates.values()))[-1] <= now - 60:
+            rates.popitem(last=False)
+        hits = rates.setdefault(uid, deque())
+        while hits and hits[0] <= now - 60:
             hits.popleft()
         if len(hits) >= n:
-            raise HTTPException(429, "Wait one minute and retry")
+            retry = max(1, math.ceil(hits[0] + 60 - now))
+            raise HTTPException(
+                429, f"Retry in {retry} seconds", headers={"Retry-After": str(retry)}
+            )
         hits.append(now)
+        rates.move_to_end(uid)
 
 
 # Keep room in the five-connection pool for the dashboard during slow model calls.
@@ -140,13 +195,21 @@ def auth(request: Request, authorization: str = Header("")):
         cfg["url"] + "/auth/v1/user",
         headers={"apikey": cfg["key"], "Authorization": authorization},
     )
-    if response.status_code != 200:
+    if response.status_code in (401, 403):
         raise HTTPException(401, "Session expired")
+    if response.status_code != 200:
+        raise HTTPException(
+            503, "Sign-in service unavailable", headers={"Retry-After": "5"}
+        )
     uid = UUID(response.json()["id"])
     limit(uid, 100)
     chat_request = request.url.path.rstrip("/") == "/chat"
     if chat_request and not chat_slots.acquire(blocking=False):
-        raise HTTPException(429, "The assistant is busy. Retry in a few seconds.")
+        raise HTTPException(
+            429,
+            "The assistant is busy. Retry in a few seconds.",
+            headers={"Retry-After": "3"},
+        )
     try:
         with pool.connection() as db:
             db.execute("set local role ii_api")

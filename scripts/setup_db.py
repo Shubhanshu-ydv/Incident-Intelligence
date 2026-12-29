@@ -33,6 +33,12 @@ def main(action):
             c.execute(
                 (root / "migrations" / "012_visibility.sql").read_text(encoding="utf8")
             )
+        if action in ("apply", "upgrade-functions"):
+            c.execute(
+                (root / "migrations" / "013_function_access.sql").read_text(
+                    encoding="utf8"
+                )
+            )
         if action == "upgrade-grounding":
             apply_grounding(c)
         if action in ("apply", "seed"):
