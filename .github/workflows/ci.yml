@@ -71,6 +71,13 @@ jobs:
         run: |
           "$pythonLocation/bin/python" -m tests.local_db install
           "$pythonLocation/bin/python" -m tests.local_db test
+      - name: Replay the offline assistant against the synthetic campus
+        env:
+          PGPORT: "55489"
+          PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          "$pythonLocation/bin/python" -m evaluation.turns
+          "$pythonLocation/bin/python" -m evaluation.score_turns --strict offline
       - name: Audit dependencies
         run: |
           pip-audit -r requirements.txt --no-deps --disable-pip
