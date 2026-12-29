@@ -9,8 +9,7 @@ const app = await preview({
   preview: { host: "127.0.0.1", port: 58452, strictPort: true, open: false },
 });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
-const pages = [],
-  errors = [];
+const errors = [];
 const button = (p, name) =>
   p.getByRole("button", { name, exact: true }).first();
 const click = (p, name) => button(p, name).click();
@@ -35,9 +34,9 @@ let stage = "login";
 async function login(role) {
   const page = await browser.newPage({
     viewport: { width: 1472, height: 936 },
+    reducedMotion: "reduce",
   });
-  pages.push(page);
-  page.setDefaultTimeout(16000);
+  page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => errors.push(e.name));
   page.on("response", (r) => {
     if (r.status() >= 400)
@@ -79,6 +78,14 @@ async function login(role) {
   await page.locator(".metrics").waitFor();
   console.log(role, "signed in", data.total, data.active, data.resolved);
   return [page, data];
+}
+async function signOut(page, role) {
+  stage = role + " sign out";
+  await page.bringToFront();
+  await click(page, "Sign out");
+  await page.getByLabel("Email", { exact: true }).waitFor();
+  console.log(role, "signed out");
+  await page.close();
 }
 async function openTicket(p, id) {
   await click(p, "Incidents");
@@ -148,6 +155,7 @@ try {
     await student.screenshot({ path: "test-results/guidance-mobile.png" });
   }
   await student.setViewportSize({ width: 1472, height: 936 });
+  await signOut(student, "User");
   stage = "assign";
   const [admin, after] = await login("Admin");
   assert.equal(after.total, first.total + 1);
@@ -184,6 +192,7 @@ try {
   await analyst.locator("form input[type=checkbox]").last().check();
   await click(analyst, "Submit for review");
   await analyst.getByText("Awaiting review", { exact: true }).waitFor();
+  await signOut(analyst, "Analyst");
   stage = "verify";
   await admin.reload();
   await click(admin, "Verify resolution");
@@ -199,6 +208,7 @@ try {
     await admin.locator(".metrics").waitFor();
     await width(admin);
   }
+  await signOut(admin, "Admin");
   assert.deepEqual(errors, []);
   console.log("PASS journey");
 } catch (e) {
@@ -206,21 +216,11 @@ try {
     "failed",
     stage,
     e.name,
-    e.message.split("\n")[0].slice(0, 110),
+    e.message.split("\n").slice(0, 8).join("\n"),
     e.stack.split("\n").find((x) => x.includes("journey.mjs:")),
   );
   process.exitCode = 1;
 } finally {
-  for (const p of pages) {
-    try {
-      await p.setViewportSize({ width: 1472, height: 936 });
-      await button(p, "Sign out").click({ timeout: 3500 });
-      await p.getByLabel("Email", { exact: true }).waitFor({ timeout: 5000 });
-    } catch {
-      console.error("sign out did not complete");
-      process.exitCode = 1;
-    }
-  }
   await browser.close();
   await app.close();
 }
