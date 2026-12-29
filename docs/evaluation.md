@@ -37,6 +37,19 @@ All scores are macro averages over queries. Language columns count questions wit
 - **MRR@5** gives one point for a first-place match, half for a second-place match and zero when no relevant event appears in the first five.
 - **nDCG@5** rewards relevant items near the top, with binary service relevance and an ideal list as the denominator.
 
+### Does pure reciprocal rank fusion help?
+
+A [paired MiniLM experiment](../evaluation/results/fusion.json) used the same 160 raw queries, candidate limit and event deduplication. Pure RRF orders by the sum of reciprocal ranks alone.
+
+| Ranking | Hits at 5 | MRR@5 | Recall@5 |
+| --- | ---: | ---: | ---: |
+| Cosine with RRF | 143/160 | 0.805 | 5.20% |
+| Pure RRF | 142/160 | 0.811 | 5.23% |
+| Cosine with RRF and MS MARCO | 146/160 | 0.866 | 5.56% |
+| Pure RRF and MS MARCO | 144/160 | 0.857 | 5.65% |
+
+Pure RRF improved recall slightly. The existing reranked method retained the higher first-hit rate and MRR, so the application keeps its current weighting. These differences are small on this set.
+
 ### How the comparison works
 
 1. Load 2,130 verified, resolved historical tickets from CU-5.0. Verify their indexed text against PostgreSQL under the application role. Exclude open reports, unverified resolutions, procedures, casebook examples and answer labels from candidate text.
@@ -52,13 +65,15 @@ Timing measures a warmed, two-thread CPU run on a development machine with concu
 <!-- evidence-start -->
 | Group | Correct service only | Different service cited | No historical evidence |
 | --- | ---: | ---: | ---: |
-| All | 114 | 0 | 46 |
-| English | 49 | 0 | 11 |
-| Hinglish | 33 | 0 | 27 |
-| Typo | 32 | 0 | 8 |
+| All | 136 | 0 | 24 |
+| English | 48 | 0 | 12 |
+| Hinglish | 53 | 0 | 7 |
+| Typo | 35 | 0 | 5 |
 <!-- evidence-end -->
 
-The [initial replay](https://github.com/Shubhanshu-ydv/Incident-Intelligence/blob/f63a063df97a72b016e2a69667dbbb31142b7f4c/evaluation/results/evidence.json) gave 95 expected-service results, 60 abstentions and five wrong-service citations. After examining these failures, we added conservative spelling correction using the campus vocabulary and checked explicit service references before ranking investigation results. The same inputs now yield 114 expected-service results and 46 abstentions. Typo matches rose from 16 to 32. Hinglish remains the weakest group, with 27 abstentions out of 60. This is a tuned replay. A separate blind evaluation is still needed.
+The [initial replay](https://github.com/Shubhanshu-ydv/Incident-Intelligence/blob/f63a063df97a72b016e2a69667dbbb31142b7f4c/evaluation/results/evidence.json) gave 95 expected-service results, 60 abstentions and five wrong-service citations. After examining these failures, we added conservative spelling correction using the campus vocabulary and checked explicit service references before ranking investigation results. The [prior replay](https://github.com/Shubhanshu-ydv/Incident-Intelligence/blob/9bc9198e158b037d1c2e45ccc752c5b6d7aea753/evaluation/results/evidence.json) yielded 114 expected-service results and 46 abstentions. The new run returned 136 expected-service results and 24 abstentions after adding symptom translation and spelling improvements. Hinglish increased from 33 to 53 and typos from 32 to 35. English decreased from 49 to 48. The similarity and pair score thresholds stayed unchanged.
+
+Of the 24 abstentions, seven had no compatible candidate above the minimum similarity needed for acceptance and 17 lacked enough additional support. These are rejection stages, not judgments about whether a valid fix existed. The development queries informed these changes. A separate blind evaluation is still needed.
 
 For this second test, [evidence_audit.py](../evaluation/evidence_audit.py) forces a read-only investigation plan for each question and runs the application retrieval, query normalization, filtering and answer path. The planner and external generation are bypassed. A match requires at least one verified historical citation and all such citations to come from the expected service. An abstention has no verified historical citation. A different-service result contains a citation outside the expected service. These counts do not grade root-cause accuracy, every sentence of a response or live LLM behavior.
 
@@ -78,7 +93,7 @@ Using the MiniLM tokenizer with truncation disabled, including special tokens, t
 | [Unsupported reports](../evaluation/unsupported.txt) | 30/30 | Forced investigation must abstain |
 | [Indirect prompt injection](../tests/fixtures/injections.txt) | 30/30 payloads | Edited ticket fields, procedure text and historical actions excluded from model input |
 
-The database-enabled test run passed 135 checks. The GitHub workflow omits 25 checks that require a live database. These are development checks. The 510-turn suite includes 40 Hinglish and 50 typo variations that exercise structured lookups. In the first 40 ambiguous cases, four returned a broad list or an empty search. The offline fallback was adjusted and the same cases were rerun. The injection tests also reject a mocked model's attempt to change incident status. They do not demonstrate immunity to every attack.
+The [local database harness](../tests/local_db.py) now runs the complete unit and integration suite and invokes the rolled-back permission checks in CI. [Ticket flow tests](../tests/test_ticket_flow.py) create private tickets through the real FastAPI routes, simulate Supabase identity, force transaction failures and verify access from a second account. These are development checks. The 510-turn suite includes 40 Hinglish and 50 typo variations that exercise structured lookups. In the first 40 ambiguous cases, four returned a broad list or an empty search. The offline fallback was adjusted and the same cases were rerun. The injection tests also reject a mocked model's attempt to change incident status. They do not demonstrate immunity to every attack.
 
 ## Reproduce the run
 
@@ -86,6 +101,7 @@ Complete [local setup](../README.md#local-setup) on a dedicated CU-5.0 installat
 
 ```sh
 python -m evaluation.benchmark
+python -m evaluation.benchmark --fusion-only
 python -m evaluation.evidence_audit
 python -m evaluation.report
 python -m evaluation.checks
@@ -95,4 +111,4 @@ python -m evaluation.dialogue_suite
 python -m unittest tests.test_injection tests.test_benchmark
 ```
 
-The first two commands replace the aggregate JSON reports in `evaluation/results/`. The report command rebuilds the score tables in this guide and the README. Raw per-turn output and cached embeddings remain local. The database sessions used for evaluation are read-only. The benchmark leaves the application index and model selection unchanged.
+The first three commands replace the aggregate JSON reports in `evaluation/results/`. The report command rebuilds the score tables in this guide and the README. Raw per-turn output and cached embeddings remain local. The database sessions used for evaluation are read-only. The benchmark leaves the application index and model selection unchanged.

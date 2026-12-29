@@ -11,7 +11,18 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_DB: incidentatlas_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 127.0.0.1:55489:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d incidentatlas_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       ENABLE_FREE_LLM: "false"
       SUPABASE_URL: https://testfixture.supabase.co
@@ -45,12 +56,21 @@ jobs:
         run: |
           npm --prefix web ci
           npm --prefix web run build
-      - name: Prepare assets and run tests without cloud credentials
+      - name: Check the browser workflow against simulated HTTP responses
+        working-directory: web
+        run: node workspace-smoke.mjs
+      - name: Prepare local inference and synthetic records
         run: |
           # Use the setup-python interpreter, keeping audit dependencies separate.
           "$pythonLocation/bin/python" -m pip install -r requirements.txt
           "$pythonLocation/bin/python" -m scripts.prepare_assets
-          "$pythonLocation/bin/python" -m unittest discover -s tests -v
+      - name: Test the full campus schema, HTTP transactions and access policies
+        env:
+          PGPORT: "55489"
+          PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          "$pythonLocation/bin/python" -m tests.local_db install
+          "$pythonLocation/bin/python" -m tests.local_db test
       - name: Audit dependencies
         run: |
           pip-audit -r requirements.txt --no-deps --disable-pip

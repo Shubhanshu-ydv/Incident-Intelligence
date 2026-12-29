@@ -30,7 +30,7 @@ A student has paid their fees, but the portal still shows a balance. Searching f
 
 IncidentAtlas keeps the ticket, the evidence and the follow-up conversation together. An analyst can open a cited case, check the diagnosis against its timeline and ask a narrower question without reconstructing the search.
 
-> This is an independent portfolio project. All tickets, procedures and outcomes are synthetic. Public information about Chandigarh University's Gharuan campus supplies location context. The university did not provide these incident records or endorse this project. [Data sources and generation](data/campus_data/README.md)
+> This is an independent portfolio project. The bundled tickets, procedures and outcomes are synthetic. User-submitted tickets remain private to their reporter and authorized staff. Public information about Chandigarh University's Gharuan campus supplies location context. The university did not provide these incident records or endorse this project. [Data sources and generation](data/campus_data/README.md)
 
 ## An investigation in three questions
 
@@ -60,7 +60,7 @@ Across **160 symptom queries without ticket IDs**, the benchmark ranks 2,130 ver
 
 The comparison uses MiniLM and a common set of raw inputs. Recall counts all events for that service, so only a small fraction can fit in five slots. These service-level scores do not establish that a diagnosis is correct.
 
-**After application filtering**, a separate investigation replay returned only correct-service historical citations on 114/160 queries. It returned no historical evidence on 46. No response cited a ticket from a different service. The replay uses fixed plans to isolate retrieval from LLM behavior.
+**After application filtering**, a separate investigation replay returned only correct-service historical citations on 136/160 queries. It returned no historical evidence on 24. No response cited a ticket from a different service. The replay uses fixed plans to isolate retrieval from LLM behavior.
 
 The development suite passed **40/40 grounding checks**, **12/12 additional challenges** and **510/510 scripted turns**. The queries and incident histories are synthetic. [Compare all three encoders, both rerankers and language-specific results](docs/evaluation.md).
 <!-- metrics-end -->
@@ -108,6 +108,15 @@ flowchart TD
 3. **Choose the evidence.** Exact counts, status and rankings use controlled SQL. Similarity search combines PostgreSQL full-text ranking and vector similarity with reciprocal rank fusion. An optional cross-encoder reranks candidates. Hybrid investigations combine structured ticket facts with retrieved cases.
 4. **Check support.** The backend checks eligibility, distinguishes verified outcomes from incomplete ones and accounts for multiple reports of the same event. Weak or conflicting evidence can lead to a clarification or a qualified answer.
 5. **Respond and preserve context.** Direct facts come from query results. When generation is enabled, a model can summarize selected evidence. The conversation stores the selection and supporting references for follow-ups. A suggested cause remains a hypothesis until someone verifies it.
+
+### Investigate a newly reported incident
+
+1. Choose **Report incident** and select **B3 → Accounts → Accounts Office → Fee reconciliation**.
+2. Enter “My tuition payment went through but the portal still shows the full balance.” Describe what the portal shows using fictional details.
+3. Create the ticket, refresh the page and select **Investigate**. Ask “How can we resolve it?” Then ask “What was their average resolution time?”
+4. The assistant first looks for authorized, verified cases for the same service. If none qualifies, portfolio mode can use labelled synthetic examples from the current history release and applicable procedures. The time estimate uses only the matched cases. The original report keeps its private visibility.
+
+An incident ID is returned after the transaction commits. A connection failure can leave the outcome uncertain, so check the incident list before resubmitting. A status count distinguishes **Open**, **Investigating** and their combined **unresolved** total. “Show the oldest unresolved ticket” orders by the report timestamp.
 
 ### Technology stack
 
@@ -180,6 +189,7 @@ Copy [`.env.example`](.env.example) to `.env` and [`web/.env.example`](web/.env.
 | `LLM_FAILOVER_ENABLED` | Optional | Defaults to `true`. Allows additional supported cloud providers when available. |
 | `II_OLLAMA_MODEL` | Optional | Installed model name for Ollama on `127.0.0.1:11434`. Requires model planning to be enabled. |
 | `II_RERANK` | Optional | Defaults to `true`. Controls the local cross-encoder. |
+| `II_SYNTHETIC_GUIDANCE` | Optional | Defaults to `true` for this portfolio. Set to `false` to prevent ticket investigations from falling back to synthetic history for private reports. This leaves the public sample catalog available. |
 | `SUPABASE_SECRET_KEY` | Browser tests only | Allows the authenticated smoke test to create and remove its temporary account. Leave blank for normal use. |
 | `CAMPUS_TEST_DB` | Tests only | Set to `1` to include integration tests. Leave unset to skip them. |
 | `CAMPUS_TEST_PROVIDERS` | Tests only | Opts the dialogue regression tests into configured providers. Leave unset for local evaluation. |
@@ -200,7 +210,7 @@ python -m app.db.worker
 python -m app.db.database_health
 ```
 
-The installer runs the SQL migrations in order, builds the casebook and activates CU-5.0. The worker drains pending embedding jobs. Expect the first run to take longer than a normal startup. The audit should report `"status": "ready"` and `"passed": true`. Installation spans multiple transactions. Inspect a failed stage before retrying.
+The installer applies the schema, builds the casebook and activates CU-5.0. For an existing CU-5.0 installation, `python -m scripts.setup_db upgrade-visibility` applies only the [visibility policy update](migrations/012_visibility.sql) without reseeding. The worker drains pending embedding jobs. Expect the first run to take longer than a normal startup. The audit should report `"status": "ready"` and `"passed": true`. Installation spans multiple transactions. Inspect a failed stage before retrying.
 
 ### 4. Run the workspace
 
@@ -247,13 +257,14 @@ The API runs a background embedding worker. [Health](http://127.0.0.1:8001/healt
 
 ## Testing
 
-[GitHub Actions](.github/workflows/ci.yml) builds the web client, checks Python formatting and lint rules, scans tracked files, audits dependencies and runs tests with cloud model calls disabled. Database and signed-in browser checks run separately against a dedicated installation.
+[GitHub Actions](.github/workflows/ci.yml) builds the web client, checks Python formatting and lint rules, scans tracked files, audits dependencies and runs tests with cloud model calls disabled. The workflow also installs CU-5.0 in a disposable PostgreSQL 16 service with pgvector, runs all database tests including the permission and lifecycle checks, and fails on skipped tests. A Chrome smoke test exercises the built UI with simulated HTTP responses. Live Supabase authentication and cloud model calls remain separate checks.
 
 Run the checks against a dedicated synthetic installation after setup. The default test run expects the root environment file and generated assets. Keep `ENABLE_FREE_LLM=false` and `CAMPUS_TEST_PROVIDERS` unset for repeatable local checks.
 
 | Command | Coverage |
 | --- | --- |
 | `npm --prefix web run build` | TypeScript checks and production bundle |
+| `cd web && node workspace-smoke.mjs` | Run after the build with local Chrome. Covers pagination, save failure, retry, refresh, investigation and follow-up. |
 | `python -m unittest discover -s tests` | Planning, response scope, retrieval, privacy and frontend bundle checks |
 | `python -m tests.test_live` | Live database permissions and incident operations in a rolled-back transaction |
 | `python -m app.db.database_health` | Edition, indexed documents, outcome consistency and stale vectors |
@@ -263,7 +274,9 @@ Run the checks against a dedicated synthetic installation after setup. The defau
 
 To include the database-backed unittest cases, run `$env:CAMPUS_TEST_DB = "1"` in PowerShell or `export CAMPUS_TEST_DB=1` in Bash before discovery. These tests assume the seeded counts and may perform transactional writes.
 
-**Browser checks** require local Chrome and both servers. The first command runs without a login. The second requires the test-only Supabase secret and checks linked tickets and outcome filters.
+**Isolated database suite** · To reproduce CI without cloud credentials, prepare the assets and an empty disposable PostgreSQL cluster with pgvector installed. Create the database `incidentatlas_test` on loopback. Set `PGPORT` and `PGPASSWORD` for its local `postgres` user. Run `python -m tests.local_db install` once and `python -m tests.local_db test` for each run. This harness creates roles and a minimal Auth schema only in that dedicated cluster. It exercises the real PostgreSQL policies and simulates identity verification.
+
+**Live browser checks** require local Chrome and both servers. The first command runs without a login. The second requires the test-only Supabase secret and checks linked tickets and outcome filters.
 
 ```sh
 node web/design-smoke.mjs
