@@ -69,14 +69,15 @@ def rank(scores):
     return np.argsort(-scores, kind="stable")
 
 
-def hybrid(dense, word):
+def hybrid(dense, word, *, pure_rrf=False):
     """Reproduce search candidate scoring before relevance thresholds."""
     fusion = np.zeros(len(dense))
     positive = np.lexsort((-dense, -word))
     for ids in (rank(dense)[:80], positive[word[positive] > 0][:80]):
         fusion[ids] += 1 / (61 + np.arange(len(ids)))
     candidates = np.flatnonzero(fusion)
-    return candidates[rank((dense + 0.8 * fusion)[candidates])]
+    score = fusion if pure_rrf else dense + 0.8 * fusion
+    return candidates[rank(score[candidates])]
 
 
 def distinct(ids, rows):
@@ -106,7 +107,7 @@ def ordered(predict, query, top, rows):
     return [top[i] for i in rank(scores)]
 
 
-def main():
+def main(*, fusion_only=False):
     rows, queries = documents(), questions()
     labels = defaultdict(set)
     for row in rows:
@@ -125,10 +126,12 @@ def main():
     for i, word in enumerate(words):
         ranked = [idx for idx in rank(word) if word[idx] > 0]
         record("keyword", i, list(distinct(ranked, rows)))
-    pair_models = {"ms-marco": english(), "mMARCO": encoder(MMARCO)}
+    pair_models = {"ms-marco": english()}
+    if not fusion_only:
+        pair_models["mMARCO"] = encoder(MMARCO)
     for predict in pair_models.values():
         predict([("warmup", "warmup")])
-    for name in (MINILM, BGE, E5):
+    for name in (MINILM,) if fusion_only else (MINILM, BGE, E5):
         encode = encoder(name)
         vectors = index(name, rows, encode)
         encode(["warmup"], query=True)
@@ -139,6 +142,14 @@ def main():
             record(name + "/vector", i, vector, (perf_counter() - start) * 1000)
             top = list(distinct(hybrid(cosine, words[i]), rows))
             record(name + "/hybrid", i, top)
+            if fusion_only:
+                fused = list(distinct(hybrid(cosine, words[i], pure_rrf=True), rows))
+                record(name + "/rrf", i, fused)
+                record(
+                    name + "/rrf-ms-marco",
+                    i,
+                    ordered(pair_models["ms-marco"], query, fused, rows),
+                )
             for label, predict in pair_models.items():
                 start = perf_counter()
                 reordered = ordered(predict, query, top, rows)
@@ -161,10 +172,18 @@ def main():
                 )
             summary[method][group] = dict(n=len(subset), **stats)
         print(method, summary[method]["all"], summary[method]["hinglish"]["hit5"])
-    path = ROOT / "results" / "retrieval.json"
+    path = ROOT / "results" / ("fusion.json" if fusion_only else "retrieval.json")
     path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf8")
+    path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--fusion-only",
+        action="store_true",
+        help="Compare pure RRF and cosine-weighted fusion with MiniLM.",
+    )
+    main(**vars(parser.parse_args()))

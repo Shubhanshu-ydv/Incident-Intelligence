@@ -20,7 +20,9 @@ def update(path, tag, lines):
     before, content = path.read_text(encoding="utf8").split(start)
     _, after = content.split(end)
     path.write_text(
-        before + start + "\n" + "\n".join(lines) + "\n" + end + after, encoding="utf8"
+        before + start + "\n" + "\n".join(lines) + "\n" + end + after,
+        encoding="utf8",
+        newline="\n",
     )
 
 

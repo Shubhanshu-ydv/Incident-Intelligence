@@ -23,7 +23,38 @@ PROBES = [
 ]
 
 
+ADDITIONAL_PROBES = [
+    ("lecture me present tha lekin attendance absent dikha rhi", "Lecture attendance"),
+    ("transcript request ka record nahi mil rha", "Transcript requests"),
+    ("exam registration submit krne par save nhi ho rha", "Exam portal"),
+    ("seminar ke slides projector screen pe dikh nahi rhe", "Auditorium projection"),
+    ("hostel allotment confirm hai par bed number nahi mila", "Hostel allocation"),
+    ("CUIMS portal pe announcement nahi dikh rhi", "CUIMS notices"),
+    ("exam ke marks change hue par result update nahi hua", "Exam results"),
+    ("lab ka 3d print abhi tak start nahi hua", "3D printing lab"),
+    ("support desk me request ka queue number nahi mila", "Student help desk"),
+    ("fee waiver approved hai par invoice abhi bhi full hai", "Fee concessions"),
+]
+
+
 class LanguageTests(unittest.TestCase):
+    def test_mixed_language_requires_a_specific_observed_failure(self):
+        for query, _ in ADDITIONAL_PROBES:
+            with self.subTest(query=query):
+                self.assertIsNotNone(translated_symptom(query))
+        for query in (
+            "exam form hai",
+            "CUIMS notice ab dikh raha hai",
+            "3d print start ho gaya",
+            "exam form submit ho gaya",
+            "hostel room number mil gaya",
+            "projector ke paas laptop nahi hai",
+            "hostel ki light nahi chal rahi",
+            "exam nahi hai form submit karna hai",
+        ):
+            with self.subTest(query=query):
+                self.assertIsNone(translated_symptom(query))
+
     def test_plain_or_ambiguous_text_does_not_invent_a_symptom(self):
         for q in (
             "library me kya hai",
@@ -37,6 +68,21 @@ class LanguageTests(unittest.TestCase):
             with self.subTest(q=q):
                 self.assertIsNotNone(translated_symptom(q))
                 self.assertEqual(prepare(q)[0].route, "VECTOR")
+
+    def test_domain_typos_and_aliases_preserve_ids_and_negation(self):
+        from app.retrieval.language import repair_spelling
+
+        self.assertEqual(
+            repair_spelling("hostle wifii keeps droping near B1"),
+            "hostel wifi keeps dropping near B1",
+        )
+        self.assertEqual(
+            repair_spelling("lab ethrnet not conneted INC-ABC12345"),
+            "lab ethernet not connected INC-ABC12345",
+        )
+        self.assertEqual(
+            repair_spelling("hostle wifii INC-RETURND"), "hostel wifi INC-RETURND"
+        )
 
     def test_spelling_repair_requires_multiple_signals(self):
         from app.retrieval.language import repair_spelling
@@ -55,6 +101,21 @@ class LanguageTests(unittest.TestCase):
             explicit_service("exchange application and exam registration")
         )
         self.assertIsNone(explicit_service("the website is down"))
+
+    def test_rejection_distinguishes_weak_vectors_from_cross_encoder_disagreement(self):
+        from app.retrieval.retrieval import filter_relevant
+
+        for score, logit, stage in (
+            (0.18, None, "similarity"),
+            (0.75, -9.5, "pair_support"),
+        ):
+            plan = Plan()
+            self.assertFalse(
+                filter_relevant(
+                    plan, [dict(score=score, relevance=logit)], "portal unavailable"
+                )
+            )
+            self.assertEqual(plan.rejection_stage, stage)
 
     def test_vague_status_is_not_a_request_for_the_whole_inbox(self):
         self.assertEqual(prepare("Help with my status")[0].route, "CLARIFY")
@@ -86,7 +147,7 @@ class LanguageTests(unittest.TestCase):
         with psycopg.connect(**check(), row_factory=dict_row) as db:
             db.execute("set transaction read only")
             db.execute("set local role ii_api")
-            for query, service in PROBES:
+            for query, service in PROBES + ADDITIONAL_PROBES:
                 with self.subTest(query=query):
                     plan, meta = prepare(query, db=db)
                     answer, refs, _ = execute(db, plan, meta)

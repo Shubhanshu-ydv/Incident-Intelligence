@@ -31,6 +31,13 @@ class BenchmarkTests(unittest.TestCase):
         result = hybrid(dense, np.zeros(100))
         self.assertEqual(result.tolist(), list(range(99, 19, -1)))
 
+    def test_rank_fusion_can_promote_a_shared_result_over_a_dense_only_hit(self):
+        dense = np.array([0.9, 0.7, 0.6])
+        words = np.array([0, 1, 0])
+        self.assertEqual(hybrid(dense, words)[0], 0)
+        self.assertEqual(hybrid(dense, words, pure_rrf=True).tolist(), [1, 0, 2])
+        self.assertEqual(hybrid(dense, np.zeros(3), pure_rrf=True).tolist(), [0, 1, 2])
+
     def test_fixture_integrity(self):
         cases = questions()
         self.assertEqual(len({q["question"].casefold() for q in cases}), 160)

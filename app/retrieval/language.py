@@ -11,9 +11,100 @@ from data.campus import BASE, SERVICES
 ROMAN_HINDI = re.compile(
     r"\b(?:hai|hain|tha|thi|nahi|nhi|ni|gaya|gayi|gyi|raha|rha|rahi|rhi|"
     r"kiye|kiya|dikh|karu|abhi|wapas|vaapas|khaali|khali|gaye|gya|mere|"
-    r"mera|meri|mujhe|karna|kardi|krdi|paise|fir|phir|lekin|hua|hota|karo)\b"
+    r"mera|meri|mujhe|karna|kardi|krdi|paise|fir|phir|lekin|hua|hota|karo|"
+    r"baar|wapis|mil[aie]?|diya|naye|gya|rhe|karne|dene|jata|waqt|mana)\b"
 )
+# Match the negation with the action it modifies. A bare "nahi" in some other
+# clause ("exam nahi hai") is not evidence of a failed submission.
+NEGATION = r"(?:nahi|nhi|ni|nahin)"
+MISSING = rf"(?:gayab|missing|absent|{NEGATION} (?:aa|aya|aaya|ayi|aayi|mil\w*|dikh\w*|dikha\w*)|dikh\w* (?:hi )?{NEGATION})"
+BLOCKED = rf"(?:atka|atki|ruk gaya|stuck|fail\w*|{NEGATION} (?:ho\w*|hu\w*|chal\w*|lag\w*)|reject\w*)"
+
 PHRASES = (
+    (
+        r"lecture|class",
+        r"present|faculty|teacher|sir",
+        r"absent|attendance missing",
+        "Lecture attendance register incorrectly marks me absent",
+    ),
+    (
+        r"transcripts?",
+        r"request|order|application",
+        rf"(?:record|status|application) (?:{NEGATION}|missing|gayab)",
+        "Transcript request record missing",
+    ),
+    (
+        r"exam|paper|examination",
+        r"form|registration|application",
+        rf"(?:save|submit|submission|registration|form) (?:hi )?{BLOCKED}",
+        "Exam registration form fails at submission",
+    ),
+    (
+        r"elective|subject|course",
+        r"enrol\w*|add|register\w*",
+        BLOCKED,
+        "Course enrolment cannot register a subject",
+    ),
+    (
+        r"projector|projection",
+        r"slides?|presentation|screen|display",
+        rf"blank|{MISSING}",
+        "Auditorium projector screen does not display the presentation",
+    ),
+    (
+        r"cuims|portal|programme",
+        r"circular|notices?|announcement\w*",
+        MISSING,
+        "CUIMS notices missing from the student portal",
+    ),
+    (
+        r"hostel|residence",
+        r"bed|room number|allotment|allocation",
+        MISSING,
+        "Hostel room allocation missing from the residence portal",
+    ),
+    (
+        r"3d|fabrication",
+        r"print\w*",
+        BLOCKED,
+        "3D printing lab print job stuck and cannot start",
+    ),
+    (
+        r"help desk|support (?:counter|desk)",
+        r"request|complaint|queue|ticket",
+        rf"(?:number|token) (?:mil hi )?(?:{NEGATION}|track {NEGATION})",
+        "Student help desk request has no queue number",
+    ),
+    (
+        r"exam|rechecking|marks|grade\w*",
+        r"result\w*",
+        rf"(?:update\w*|change\w*) {NEGATION}|purane|purana|{MISSING}",
+        "Exam results missing updated marks",
+    ),
+    (
+        r"waiver|concession|discount",
+        r"invoice|bill|tuition|fees?",
+        rf"(?:bill|invoice) (?:abhi bhi )?(?:pura|poora|full)|(?:discount|waiver) {NEGATION} lag\w*",
+        "Fee concessions discount missing from tuition invoice",
+    ),
+    (
+        r"coding|programming",
+        r"lab|practical|compiler",
+        rf"output {MISSING}|run {BLOCKED}|build {BLOCKED}",
+        "Programming practical lab cannot run the program",
+    ),
+    (
+        r"uniform|dress",
+        r"counter|slip|token|collection",
+        BLOCKED,
+        "Uniform collection token fails at issue counter",
+    ),
+    (
+        r"uni|university",
+        r"login|sign in",
+        r"wapis|wapas|loop",
+        "CUIMS sign in returns to login screen",
+    ),
     (
         r"fees?|tuition|payment|paise|paisa",
         r"(?:kat|kut|deduct\w*|debit\w*|pay(?:ment)? (?:ho|kar|ki)|bhar di|paid|cut)\b",
@@ -53,14 +144,14 @@ PHRASES = (
     (
         r"cuims",
         r"login|sign in|password|pwd",
-        r"loop|wapis|nahi|nhi|error|baar baar",
+        r"loop|wapis|wapas|nahi|nhi|error|baar baar",
         "Student CUIMS sign in fails",
     ),
     (
         r"mess|canteen",
         r"meal|khana|lunch|dinner|pass|card",
         r"mana|reject\w*|nahi|nhi|denied",
-        "Mess meal access denied",
+        "Mess entitlement card rejected at meal check-in",
     ),
     (
         r"library|journal|research paper",
@@ -77,7 +168,12 @@ def translated_symptom(text):
         return None
     if re.search(
         r"\b(?:not debited|not deducted|nahi kate|nhi kate|kat[eai]? nahi|"
-        r"return nahi|wapas nahi|preview bhi blank|never paid|nahi kiya|nahi diya|nahi hui|nahi hua|nahi aayi thi|nhi kata|nahi kata|not paid|not returned|nahi kati)\b",
+        r"return nahi|wapas nahi|preview bhi blank|never paid|nahi kiya|nahi diya|nahi aayi thi|nhi kata|nahi kata|not paid|not returned|nahi kati)\b",
+        words,
+    ):
+        return None
+    if re.search(
+        r"\b(?:pay\w*|return\w*|jama|debit\w*|punch\w*) (?:nahi|nhi|ni) (?:hua|hui)\b",
         words,
     ):
         return None
@@ -102,9 +198,12 @@ def translated_symptom(text):
 
 @lru_cache(maxsize=1)
 def vocabulary():
-    """Only the public service dictionary contributes spelling candidates."""
+    """Use public vocabulary only. Never learn corrections from private reports."""
     text = (BASE / "university_scenarios.psv").read_text(encoding="utf8").lower()
     words = set(re.findall("[a-z]{5,}", text))
+    words.update(
+        "wifi ethernet connected disconnected internet dropping biometric attendance updated assignment missing synced".split()
+    )
     by_deletion = defaultdict(set)
     for word in words:
         for i in range(len(word)):
@@ -129,10 +228,15 @@ def correction(token):
     return next(iter(possibilities)) if len(possibilities) == 1 else token
 
 
+# The ticket suffix can be purely alphabetic. Exclude it from both the decision
+# to rewrite and the rewrite itself, even in a question containing other errors.
+WORD = re.compile(r"(?<!INC-)(?<!HIST-)(?<!LIVE-)(?<!SOP-)\b[a-z]{5,24}\b", re.I)
+
+
 def repair_spelling(query):
     # Do not change IDs, numbers, the stored user text, or structured filters.
     # Require two independent misspellings before changing an otherwise valid query.
-    tokens = set(re.findall(r"\b[a-zA-Z]{5,24}\b", query))
+    tokens = set(WORD.findall(query))
     changed = {
         word: correction(word.lower())
         for word in tokens
@@ -140,7 +244,7 @@ def repair_spelling(query):
     }
     if len(changed) < 2:
         return query
-    return re.sub(r"\b[a-zA-Z]{5,24}\b", lambda m: changed.get(m[0], m[0]), query)
+    return WORD.sub(lambda m: changed.get(m[0], m[0]), query)
 
 
 def explicit_service(query):

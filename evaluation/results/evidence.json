@@ -1,18 +1,22 @@
 {
   "all": {
-    "service_match": 114,
-    "abstained": 46
+    "service_match": 136,
+    "abstained": 24,
+    "abstention_stages": {
+      "pair_support": 17,
+      "similarity": 7
+    }
   },
   "english": {
-    "service_match": 49,
-    "abstained": 11
+    "service_match": 48,
+    "abstained": 12
   },
   "hinglish": {
-    "service_match": 33,
-    "abstained": 27
+    "service_match": 53,
+    "abstained": 7
   },
   "typo": {
-    "service_match": 32,
-    "abstained": 8
+    "service_match": 35,
+    "abstained": 5
   }
 }
